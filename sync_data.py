@@ -211,10 +211,18 @@ def main():
     top_bh_path = os.path.join(PARENT_DIR, "top_bh.json")
 
     bh_restaurants = []
+    ENABLE_RESTAURANT_WEEK = False
     if os.path.exists(bh_path):
         with open(bh_path, "r", encoding="utf-8") as f:
             bh_restaurants = json.load(f)
-        bh_restaurants = merge_restaurant_week(bh_restaurants, rw_path)
+        if ENABLE_RESTAURANT_WEEK:
+            bh_restaurants = merge_restaurant_week(bh_restaurants, rw_path)
+        else:
+            for r in bh_restaurants:
+                r["is_duo"] = True
+                r["is_restaurant_week"] = False
+                r["is_top_bh"] = False
+                r["restaurant_week"] = None
 
     top_bh_restaurants = []
     if os.path.exists(top_bh_path):

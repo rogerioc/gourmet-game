@@ -1,0 +1,4362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vila Gourmet BH 16-Bits • Roger, Bibi &amp; Capivara • DuoList Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: #1e293b;
+      --gold: #f59e0b;
+      --gold-light: #fef08a;
+      --parchment: #fdf6e2;
+      --parchment-border: #b45309;
+      --pixel-font: 'Press Start 2P', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 50% 15%, #1e293b 0%, #090d16 100%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 14px 22px;
+      overflow-x: hidden;
+    }
+
+    /* Top Control Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 1200px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title h1 {
+      font-family: var(--pixel-font);
+      font-size: 12px;
+      color: var(--gold-light);
+      line-height: 1.4;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .dev-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pixel-btn {
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      padding: 8px 11px;
+      background: #334155;
+      color: #f8fafc;
+      border: 2px solid #94a3b8;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #090d16;
+      transition: transform 0.1s, background-color 0.15s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .pixel-btn:hover {
+      background: #475569;
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+    }
+
+    .pixel-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #090d16;
+    }
+
+    .pixel-btn.gold {
+      background: #b45309;
+      border-color: #fde047;
+      color: #fef08a;
+    }
+
+    .pixel-btn.green {
+      background: #15803d;
+      border-color: #86efac;
+      color: #dcfce7;
+    }
+
+    .pixel-btn.blue {
+      background: #1d4ed8;
+      border-color: #93c5fd;
+      color: #eff6ff;
+    }
+
+    .pixel-btn.purple {
+      background: #7e22ce;
+      border-color: #d8b4fe;
+      color: #faf5ff;
+    }
+
+    /* Main 16-Bit Stage Container (Modern Web Guidance: content-visibility) */
+    .game-stage-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      aspect-ratio: 1376 / 768;
+      border: 4px solid #f59e0b;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 0 4px #1e293b;
+      background: #142416;
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 670px;
+    }
+
+    canvas#bhCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+
+    /* Bottom Action Banner when near a door or landmark */
+    .interaction-prompt {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 3px solid #fde047;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-family: var(--pixel-font);
+      font-size: 11px;
+      color: #fef08a;
+      box-shadow: 0 6px 0 #000, 0 0 20px rgba(253, 224, 71, 0.45);
+      z-index: 10;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: bouncePrompt 1.1s infinite ease-in-out;
+    }
+
+    .interaction-prompt[hidden] {
+      display: none !important;
+    }
+
+    @keyframes bouncePrompt {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -5px); }
+    }
+
+    /* On-screen D-Pad */
+    .touch-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(3, 38px);
+      gap: 4px;
+      z-index: 10;
+      opacity: 0.85;
+    }
+
+    .touch-controls:hover {
+      opacity: 1;
+    }
+
+    .dpad-btn {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      color: #f8fafc;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #000;
+    }
+
+    .dpad-btn:active {
+      background: #f59e0b;
+      color: #000;
+      transform: translateY(2px);
+    }
+
+    /* Footer Legend */
+    .footer-bar {
+      width: 100%;
+      max-width: 1200px;
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .kbd {
+      background: #090d16;
+      border: 1px solid #64748b;
+      border-bottom-width: 3px;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      color: #fde047;
+    }
+
+    /* ==========================================================
+       NATIVE <dialog> MODALS (Modern Web Guidance)
+       ========================================================== */
+    dialog:modal {
+      overscroll-behavior: contain;
+      margin: auto;
+      border: none;
+      background: transparent;
+      max-width: 980px;
+      width: calc(100% - 24px);
+      max-height: 92vh;
+      padding: 0;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(6, 9, 15, 0.84);
+      backdrop-filter: blur(4px);
+    }
+
+    .rpg-modal-card {
+      background: #1c120c;
+      border: 4px solid #f59e0b;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92), inset 0 0 0 3px #78350f;
+      padding: 18px;
+      color: #fef3c7;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .rpg-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #78350f;
+      padding-bottom: 10px;
+      gap: 12px;
+    }
+
+    .rpg-modal-title {
+      font-family: var(--pixel-font);
+      font-size: 13px;
+      color: #fde047;
+      text-shadow: 2px 2px 0 #000;
+      line-height: 1.4;
+    }
+
+    .rpg-modal-subtitle {
+      font-size: 12px;
+      color: #fcd34d;
+      margin-top: 3px;
+    }
+
+    /* ==========================================================
+       16-BIT CHARACTER SELECTION SCREEN MODAL
+       ========================================================== */
+    .char-select-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 6px 0;
+    }
+
+    .char-card {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid #475569;
+      border-radius: 12px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+      position: relative;
+      box-shadow: 0 8px 0 #090d16;
+    }
+
+    .char-card:hover,
+    .char-card.selected {
+      border-color: #fde047;
+      transform: translateY(-5px);
+      box-shadow: 0 12px 0 #090d16, 0 0 24px rgba(253, 224, 71, 0.45);
+      background: linear-gradient(180deg, #312e81 0%, #0f172a 100%);
+    }
+
+    .char-stage-preview {
+      width: 150px;
+      height: 170px;
+      background: radial-gradient(circle at 50% 70%, rgba(245, 158, 11, 0.28), rgba(15, 23, 42, 0.9));
+      border: 2px solid #64748b;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .char-card.selected .char-stage-preview {
+      border-color: #fde047;
+    }
+
+    .char-stage-preview img {
+      max-height: 146px;
+      max-width: 130px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6));
+      transition: transform 0.2s;
+    }
+
+    .char-card:hover .char-stage-preview img {
+      transform: scale(1.06);
+    }
+
+    .char-name {
+      font-family: var(--pixel-font);
+      font-size: 13px;
+      color: #fef08a;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .char-role {
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .char-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .char-perk {
+      font-family: var(--pixel-font);
+      font-size: 8px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid #f59e0b;
+      color: #fde047;
+      padding: 5px 8px;
+      border-radius: 6px;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    .char-select-btn {
+      margin-top: auto;
+      width: 100%;
+      justify-content: center;
+      padding: 10px;
+      font-size: 10px;
+    }
+
+    /* Authentic Penpot 16-Bit Kitchen Interior Stage */
+    .penpot-kitchen-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1376 / 540;
+      background-image: url('assets/vila/vila-interior.jpg');
+      background-size: cover;
+      background-position: center 38%;
+      border: 3px solid #f59e0b;
+      border-radius: 10px;
+      overflow: hidden;
+      image-rendering: pixelated;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .kitchen-instruction-pill {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #fde047;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      color: #fef08a;
+      white-space: nowrap;
+      box-shadow: 0 4px 0 #000;
+    }
+
+    /* Interactive Ingredient Cards overlaid on the Kitchen Counter */
+    .counter-hotspots {
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      top: 34%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .counter-slot {
+      background: rgba(15, 23, 42, 0.86);
+      border: 3px solid #f59e0b;
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s, background-color 0.14s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.75);
+    }
+
+    .counter-slot:hover,
+    .counter-slot.active {
+      background: rgba(20, 30, 55, 0.96);
+      border-color: #fef08a;
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 8px 0 #000, 0 0 22px rgba(253, 224, 71, 0.75);
+    }
+
+    .counter-slot .slot-icon {
+      font-size: 30px;
+      filter: drop-shadow(2px 3px 0 #000);
+    }
+
+    .counter-slot .slot-title {
+      font-family: var(--pixel-font);
+      font-size: 8.5px;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+
+    .counter-slot .slot-sub {
+      font-size: 11px;
+      color: #fde047;
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .penpot-kitchen-stage {
+        aspect-ratio: auto;
+        padding: 46px 12px 16px;
+      }
+      .counter-hotspots {
+        position: static;
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Parchment Results Scroll */
+    .parchment-scroll {
+      background: var(--parchment);
+      border: 4px solid var(--parchment-border);
+      border-radius: 12px;
+      padding: 16px;
+      color: #1e293b;
+      box-shadow: inset 0 0 0 2px #f59e0b;
+    }
+
+    .parchment-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2d1b0;
+    }
+
+    .parchment-header h3 {
+      font-family: var(--pixel-font);
+      font-size: 10px;
+      color: #991b1b;
+      line-height: 1.4;
+    }
+
+    .restaurant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .restaurant-row {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .restaurant-row.winner-highlight {
+      border: 3px solid #d97706;
+      background: #fffbeb;
+      transform: scale(1.01);
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.25);
+    }
+
+    .rest-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .rest-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rest-medal {
+      font-size: 20px;
+    }
+
+    .rest-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .badge {
+      font-family: var(--pixel-font);
+      font-size: 8px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+
+    .badge.duo {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+    }
+
+    .badge.rating {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #4ade80;
+    }
+
+    .rest-meta {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .rest-highlights {
+      font-size: 12px;
+      color: #b45309;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* BARRA FLUTUANTE DO EDITOR DE COLISÕES E PORTAS */
+    .editor-toolbar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 3px solid #f59e0b;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+      font-family: var(--pixel-font);
+      font-size: 10px;
+    }
+
+    .editor-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-right: 1px solid #334155;
+      padding-right: 10px;
+    }
+
+    .editor-group.actions {
+      border-right: none;
+      margin-left: auto;
+    }
+
+    .editor-badge {
+      color: #94a3b8;
+      font-size: 9px;
+    }
+
+    .tool-btn {
+      background: #1e293b;
+      border: 2px solid #475569;
+      color: #f1f5f9;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      border-color: #fde047;
+      background: #334155;
+    }
+
+    .tool-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+
+    .editor-select {
+      background: #0f172a;
+      border: 2px solid #64748b;
+      color: #fde047;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 9px;
+      cursor: pointer;
+    }
+
+    .pixel-btn.sm {
+      padding: 5px 8px;
+      font-size: 9px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR COM SELETOR DE PERSONAGEM, TROCA DE TELA E EASTER EGGS -->
+  <header class="top-bar">
+    <div class="brand-title">
+      <span style="font-size: 24px;">⛰️</span>
+      <div>
+        <h1>VILA GOURMET BH 16-BITS • ROGER, BIBI &amp; CAPIVARA</h1>
+        <div class="brand-subtitle" id="headerZoneSubtitle">Tela 1 (Norte): Lagoa da Pampulha, Serra do Curral, Pirulito da Praça 7 &amp; 4 Casas</div>
+      </div>
+    </div>
+
+    <div class="dev-controls">
+      <button type="button" class="pixel-btn purple" id="btnOpenCharSelect" title="Escolher entre Roger, Bibi ou Capivara">
+        🎭 Herói: <span id="activeCharLabel">ROGER</span>
+      </button>
+      <button type="button" class="pixel-btn blue" id="btnToggleScreen" title="Alternar entre Tela 1 (Pampulha/Praça 7) e Tela 2 (Mercado Central/Praça da Liberdade)">
+        🗺️ Ir para Tela 2 (Sul)
+      </button>
+      <button type="button" class="pixel-btn" id="btnToggleCollisions" title="Ativar/Desativar visualização das caixas de colisão no mapa (Tecla B ou F1)">
+        🛡️ Colisões: OFF
+      </button>
+      <button type="button" class="pixel-btn gold" id="btnToggleEditor" title="Abrir o Editor Visual para desenhar paredes, árvores e portas no mapa (Tecla E)">
+        ✏️ Editor de Colisões
+      </button>
+      <button type="button" class="pixel-btn blue" id="btnToggleDepth" title="Ativar/Desativar profundidade 2.5D (passar por trás de casas, árvores e obelisco)">
+        👁️ 2.5D: ON
+      </button>
+      <button type="button" class="pixel-btn green" id="btnSpawnAlligator" title="Faz o Jacaré da Pampulha emergir na Lagoa">
+        🐊 Jacaré
+      </button>
+      <button type="button" class="pixel-btn" id="btnVictoryPose" title="Fazer pose de comemoração (Tecla V)">
+        🎉 Comemorar
+      </button>
+      <a href="vila-bh-procedural.html" class="pixel-btn" title="Abrir a versão anterior desenhada via código procedural">
+        🎨 Versão Procedural
+      </a>
+      <a href="index.html" class="pixel-btn gold">⬅️ Menu</a>
+    </div>
+  </header>
+
+  <!-- PALCO DO JOGO COM AS ARTES 16-BITS DO PENPOT E SPRITES ANIMADOS -->
+  <main class="game-stage-wrapper" id="gameStageWrapper">
+    <canvas id="bhCanvas" width="1376" height="768" aria-label="Vila Gastronômica de Belo Horizonte em Pixel Art 16-bits"></canvas>
+
+    <!-- BARRA FLUTUANTE DO EDITOR DE COLISÕES E PORTAS -->
+    <div id="editorToolbar" class="editor-toolbar" hidden>
+      <div class="editor-group">
+        <span class="editor-badge">MODO:</span>
+        <button type="button" class="tool-btn active" data-tool="select" title="Selecionar, mover e redimensionar caixas">🖐️ Mover/Redim.</button>
+        <button type="button" class="tool-btn" data-tool="building" title="Desenhar parede/casa (vermelho)">🟥 + Parede/Casa</button>
+        <button type="button" class="tool-btn" data-tool="tree" title="Desenhar tronco de árvore (verde)">🌳 + Árvore</button>
+        <button type="button" class="tool-btn" data-tool="water" title="Desenhar lagoa/água (azul)">🟦 + Água</button>
+        <button type="button" class="tool-btn" data-tool="prop" title="Desenhar monumento/poste (amarelo)">🟨 + Objeto</button>
+        <button type="button" class="tool-btn" data-tool="depth" title="Desenhar nova caixa de Profundidade 2.5D (passar por trás de telhado/árvore)">👁️ + Profundidade 2.5D</button>
+      </div>
+      <div class="editor-group">
+        <span class="editor-badge">PORTA:</span>
+        <select id="editorSelectHouseDoor" class="editor-select" title="Escolha qual casa reposicionar a porta">
+          <!-- preenchido dinamicamente -->
+        </select>
+        <button type="button" class="tool-btn" data-tool="door" title="Clique no mapa para reposicionar a porta">🚪 Posicionar Porta</button>
+      </div>
+      <div class="editor-group actions">
+        <button type="button" class="pixel-btn green sm" id="btnEditorSave" title="Salvar alterações no navegador">💾 Salvar</button>
+        <button type="button" class="pixel-btn blue sm" id="btnEditorExport" title="Exportar código JavaScript formatado">📋 Exportar</button>
+        <button type="button" class="pixel-btn sm" id="btnEditorDelete" title="Deletar caixa selecionada (Tecla Del)">🗑️ Excluir</button>
+        <button type="button" class="pixel-btn sm" id="btnEditorReset" title="Restaurar caixas originais">🔄 Reset</button>
+        <button type="button" class="pixel-btn gold sm" id="btnEditorClose" title="Sair do editor (Tecla E ou Esc)">✖ Fechar</button>
+      </div>
+    </div>
+
+    <!-- D-PAD VIRTUAL -->
+    <div class="touch-controls" aria-label="Controles direcionais">
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="up" aria-label="Andar para cima">▲</button>
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="left" aria-label="Andar para esquerda">◀</button>
+      <button type="button" class="dpad-btn" id="btnActionCenter" aria-label="Entrar na casa">⚡</button>
+      <button type="button" class="dpad-btn" data-dir="right" aria-label="Andar para direita">▶</button>
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="down" aria-label="Andar para baixo">▼</button>
+      <div></div>
+    </div>
+
+    <!-- BOTÃO DE AÇÃO QUANDO NA PORTA DE UM RESTAURANTE OU PERTO DE UM AMIGO -->
+    <button type="button" id="interactionPrompt" class="interaction-prompt" hidden>
+      <span id="promptEmoji">🍕</span>
+      <span id="promptText">APERTE [ESPAÇO] OU CLIQUE PARA ENTRAR</span>
+    </button>
+  </main>
+
+  <!-- RODAPÉ INFORMATIVO -->
+  <footer class="footer-bar">
+    <div>
+      🎮 <strong>Controles:</strong> Ande com <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span>, <span class="kbd">Setas</span> ou <strong>clique no mapa</strong>. Aperte <span class="kbd">C</span> para heróis, <span class="kbd">B</span> para <strong>ver colisões</strong>, <span class="kbd">E</span> para <strong>desenhar colisões/portas ✏️</strong> e <span class="kbd">V</span> para comemorar!
+    </div>
+    <div>
+      🦫 <strong>Habilidade Secreta:</strong> Se escolher a <strong>Capivara</strong>, você pode entrar nadando dentro da <strong>Lagoa da Pampulha</strong>!
+    </div>
+  </footer>
+
+  <!-- =================================================================
+       MODAL: EXPORTAR CÓDIGO DO MAPA (COLISÕES E PORTAS)
+       ================================================================= -->
+  <dialog id="exportCodeDialog" closedby="any" aria-labelledby="exportCodeTitle">
+    <div class="rpg-modal-card" style="max-width: 860px;">
+      <div class="rpg-modal-header">
+        <div>
+          <h2 class="rpg-modal-title" id="exportCodeTitle">📋 CÓDIGO DAS COLISÕES E PORTAS</h2>
+          <p class="rpg-modal-subtitle">Copie o código gerado pelo seu desenho para salvar no projeto:</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="pixel-btn">✖ FECHAR</button>
+        </form>
+      </div>
+      <div style="padding: 18px;">
+        <textarea id="exportCodeTextarea" style="width: 100%; height: 320px; background: #090d16; color: #a5f3fc; border: 2px solid #38bdf8; border-radius: 6px; font-family: monospace; font-size: 11px; padding: 12px; resize: vertical;" readonly></textarea>
+        <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
+          <button type="button" class="pixel-btn green" id="btnCopyExportCode">📋 Copiar Código</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =================================================================
+       MODAL 1: TELA DE SELEÇÃO DE PERSONAGEM (ROGER, BIBI E CAPIVARA)
+       ================================================================= -->
+  <dialog id="charSelectDialog" closedby="any" aria-labelledby="charSelectTitle">
+    <div class="rpg-modal-card">
+      <div class="rpg-modal-header">
+        <div>
+          <h2 class="rpg-modal-title" id="charSelectTitle">🎭 ESCOLHA SEU AVENTUREIRO GASTRONÔMICO</h2>
+          <p class="rpg-modal-subtitle">Quem vai explorar os restaurantes de Belo Horizonte hoje?</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="pixel-btn" aria-label="Fechar seleção">✖CONTINUAR</button>
+        </form>
+      </div>
+
+      <div class="char-select-grid">
+        <!-- CARD 1: ROGER -->
+        <div class="char-card selected" data-char="roger" id="cardRoger">
+          <div class="char-stage-preview">
+            <img src="assets/Sprites/roger/roger_idle_front.png?v=3" alt="Sprite 16-bits do Roger" id="previewImgRoger" />
+          </div>
+          <div class="char-name">🎸 ROGER</div>
+          <div class="char-role">Mestre da Brasa &amp; Caçador de Sabores</div>
+          <p class="char-desc">Moicano estiloso, regata rock 'n' roll e Crocs pronto para desbravar de botecos raiz às melhores parrillas de BH.</p>
+          <div class="char-perk">🔥 BÔNUS: Pose de Vitória Rock 'n' Roll (Tecla V)</div>
+          <button type="button" class="pixel-btn gold char-select-btn">▶ JOGAR COM ROGER</button>
+        </div>
+
+        <!-- CARD 2: BIBI -->
+        <div class="char-card" data-char="bibi" id="cardBibi">
+          <div class="char-stage-preview">
+            <img src="assets/Sprites/bibi/bibi_idle_front.png?v=3" alt="Sprite 16-bits da Bibi" id="previewImgBibi" />
+          </div>
+          <div class="char-name">👒 BIBI</div>
+          <div class="char-role">Exploradora Gourmet &amp; Sommelier</div>
+          <p class="char-desc">Chapéu de sol, óculos escuros e vestido colorido esvoaçante. Especialista em encontrar os melhores risotos, cafés e bistrôs charmosos.</p>
+          <div class="char-perk">✨ BÔNUS: Pose Celebrando com o Chapéu (Tecla V)</div>
+          <button type="button" class="pixel-btn gold char-select-btn">▶ JOGAR COM BIBI</button>
+        </div>
+
+        <!-- CARD 3: CAPIVARA -->
+        <div class="char-card" data-char="capivara" id="cardCapivara">
+          <div class="char-stage-preview">
+            <img src="assets/Sprites/capivara/capy_idle.png?v=3" alt="Sprite 16-bits da Capivara" id="previewImgCapivara" style="width: 118px;" />
+          </div>
+          <div class="char-name">🦫 CAPIVARA</div>
+          <div class="char-role">Mascote Oficial da Pampulha</div>
+          <p class="char-desc">Patrimônio afetivo de Belo Horizonte! Caminha pelas praças de pedra portuguesa,Belisca graminha fresca e faz amizade com todo mundo.</p>
+          <div class="char-perk">🌊 HABILIDADE ÚNICA: Nada dentro da Lagoa da Pampulha!</div>
+          <button type="button" class="pixel-btn gold char-select-btn">▶ JOGAR COM A CAPIVARA</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =================================================================
+       MODAL 2: COZINHA 16-BITS DO PENPOT + PERGAMINHO DE RESTAURANTES
+       ================================================================= -->
+  <dialog id="houseDialog" closedby="any" aria-labelledby="dialogHouseTitle">
+    <div class="rpg-modal-card">
+      <div class="rpg-modal-header">
+        <div>
+          <h2 class="rpg-modal-title" id="dialogHouseTitle">🍝 TRATTORIA ITALIANA</h2>
+          <p class="rpg-modal-subtitle" id="dialogHouseSubtitle">Escolha na bancada 16-bits o ingrediente que dá mais água na boca hoje!</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="pixel-btn" autofocus aria-label="Fechar janela">✖ VOLTAR À VILA</button>
+        </form>
+      </div>
+
+      <!-- CENA INTERATIVA DA COZINHA 16-BITS DO PENPOT -->
+      <section class="penpot-kitchen-stage">
+        <div class="kitchen-instruction-pill">✨ CLIQUE EM UM DOS 4 PRATOS/INGREDIENTES NA BANCADA DO CHEF ✨</div>
+        <div class="counter-hotspots" id="ingredientsGrid"></div>
+      </section>
+
+      <!-- PERGAMINHO JRPG COM OS RESTAURANTES DE BH -->
+      <section class="parchment-scroll">
+        <div class="parchment-header">
+          <h3 id="parchmentTitle">📜 MELHORES RESTAURANTES DE BH PARA ESSE INGREDIENTE</h3>
+          <button type="button" class="pixel-btn gold" id="btnRollWinner">🎲 Sortear 1 Entre Estes</button>
+        </div>
+        <div class="restaurant-list" id="restaurantListContainer"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- BASE DE RESTAURANTES DUOLIST -->
+  <script src="data/restaurants.js"></script>
+  <script>
+    // =========================================================================
+    // 1. FALLBACK PARA <dialog closedby="any"> (Modern Web Guidance)
+    // =========================================================================
+    const houseDialog = document.getElementById('houseDialog');
+    const charSelectDialog = document.getElementById('charSelectDialog');
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+        dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+      }
+    }
+
+    // =========================================================================
+    // 2. CARREGAMENTO DOS CENÁRIOS E DOS SPRITES DE ROGER, BIBI E CAPIVARA
+    // =========================================================================
+    const canvas = document.getElementById('bhCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;  // 1376
+    const H = canvas.height; // 768
+
+    function loadImg(src) {
+      const img = new Image();
+      img.src = src.includes('?') ? src : `${src}?v=4`;
+      return img;
+    }
+
+    const bgScreen1 = loadImg('assets/vila/vila-bh-tela1-clean.jpg');
+    const bgScreen2 = loadImg('assets/vila/vila-bh-tela2-clean.jpg');
+    const jacareSprite = loadImg('assets/vila/sprite-jacare.png?v=2');
+
+    // Banco completo de animações em 4 direções para ROGER, BIBI e CAPIVARA
+    const CHARACTER_SPRITES = {
+      roger: {
+        id: 'roger',
+        label: 'ROGER',
+        drawW: 41,
+        drawH: 89,
+        downIdle: loadImg('assets/Sprites/roger/roger_down_idle.png'),
+        down: [
+          loadImg('assets/Sprites/roger/roger_down_1.png'),
+          loadImg('assets/Sprites/roger/roger_down_idle.png'),
+          loadImg('assets/Sprites/roger/roger_down_2.png'),
+          loadImg('assets/Sprites/roger/roger_down_idle.png')
+        ],
+        upIdle: loadImg('assets/Sprites/roger/roger_up_idle.png'),
+        up: [
+          loadImg('assets/Sprites/roger/roger_up_1.png'),
+          loadImg('assets/Sprites/roger/roger_up_idle.png'),
+          loadImg('assets/Sprites/roger/roger_up_2.png'),
+          loadImg('assets/Sprites/roger/roger_up_idle.png')
+        ],
+        leftIdle: loadImg('assets/Sprites/roger/roger_left_2.png'),
+        left: [
+          loadImg('assets/Sprites/roger/roger_left_1.png'),
+          loadImg('assets/Sprites/roger/roger_left_2.png')
+        ],
+        rightIdle: loadImg('assets/Sprites/roger/roger_right_2.png'),
+        right: [
+          loadImg('assets/Sprites/roger/roger_right_1.png'),
+          loadImg('assets/Sprites/roger/roger_right_2.png')
+        ],
+        victory: loadImg('assets/Sprites/roger/roger_victory.png'),
+        greeting: '🎸 Roger na área! Qual vai ser a boa de hoje em BH?'
+      },
+      bibi: {
+        id: 'bibi',
+        label: 'BIBI',
+        drawW: 39,
+        drawH: 87,
+        downIdle: loadImg('assets/Sprites/bibi/bibi_down_idle.png'),
+        down: [
+          loadImg('assets/Sprites/bibi/bibi_down_1.png'),
+          loadImg('assets/Sprites/bibi/bibi_down_idle.png'),
+          loadImg('assets/Sprites/bibi/bibi_down_2.png'),
+          loadImg('assets/Sprites/bibi/bibi_down_idle.png')
+        ],
+        upIdle: loadImg('assets/Sprites/bibi/bibi_up_idle.png'),
+        up: [
+          loadImg('assets/Sprites/bibi/bibi_up_1.png'),
+          loadImg('assets/Sprites/bibi/bibi_up_idle.png'),
+          loadImg('assets/Sprites/bibi/bibi_up_2.png'),
+          loadImg('assets/Sprites/bibi/bibi_up_idle.png')
+        ],
+        leftIdle: loadImg('assets/Sprites/bibi/bibi_left_2.png'),
+        left: [
+          loadImg('assets/Sprites/bibi/bibi_left_1.png'),
+          loadImg('assets/Sprites/bibi/bibi_left_2.png')
+        ],
+        rightIdle: loadImg('assets/Sprites/bibi/bibi_right_2.png'),
+        right: [
+          loadImg('assets/Sprites/bibi/bibi_right_1.png'),
+          loadImg('assets/Sprites/bibi/bibi_right_2.png')
+        ],
+        victory: loadImg('assets/Sprites/bibi/bibi_victory.png'),
+        greeting: '👒 Bibi pronta! Vamos escolher um lugar incrível hoje!'
+      },
+      capivara: {
+        id: 'capivara',
+        label: 'CAPIVARA',
+        drawW: 56,
+        drawH: 48,
+        sideIdle: loadImg('assets/Sprites/capivara/capy_idle.png'),
+        downIdle: loadImg('assets/Sprites/capivara/capy_down_idle.png'),
+        down: [
+          loadImg('assets/Sprites/capivara/capy_down_1.png'),
+          loadImg('assets/Sprites/capivara/capy_down_idle.png'),
+          loadImg('assets/Sprites/capivara/capy_down_2.png'),
+          loadImg('assets/Sprites/capivara/capy_down_idle.png')
+        ],
+        upIdle: loadImg('assets/Sprites/capivara/capy_up_idle.png'),
+        up: [
+          loadImg('assets/Sprites/capivara/capy_up_1.png'),
+          loadImg('assets/Sprites/capivara/capy_up_idle.png'),
+          loadImg('assets/Sprites/capivara/capy_up_2.png'),
+          loadImg('assets/Sprites/capivara/capy_up_idle.png')
+        ],
+        leftIdle: loadImg('assets/Sprites/capivara/capy_left_1.png'),
+        left: [
+          loadImg('assets/Sprites/capivara/capy_left_1.png'),
+          loadImg('assets/Sprites/capivara/capy_left_2.png'),
+          loadImg('assets/Sprites/capivara/capy_left_3.png'),
+          loadImg('assets/Sprites/capivara/capy_left_4.png')
+        ],
+        rightIdle: loadImg('assets/Sprites/capivara/capy_right_1.png'),
+        right: [
+          loadImg('assets/Sprites/capivara/capy_right_1.png'),
+          loadImg('assets/Sprites/capivara/capy_right_2.png'),
+          loadImg('assets/Sprites/capivara/capy_right_3.png'),
+          loadImg('assets/Sprites/capivara/capy_right_4.png')
+        ],
+        swim: [
+          loadImg('assets/Sprites/capivara/capy_swim_1.png'),
+          loadImg('assets/Sprites/capivara/capy_swim_2.png'),
+          loadImg('assets/Sprites/capivara/capy_swim_3.png')
+        ],
+        eating: [
+          loadImg('assets/Sprites/capivara/capy_eating_1.png'),
+          loadImg('assets/Sprites/capivara/capy_eating_2.png')
+        ],
+        sitting: loadImg('assets/Sprites/capivara/capy_sitting.png'),
+        victory: loadImg('assets/Sprites/capivara/capy_eating_1.png'),
+        greeting: '🦫 Nhoc nhoc! A Capivara da Pampulha está no comando!'
+      }
+    };
+
+    // =========================================================================
+    // 3. MAPEAMENTO EXATO DAS CASAS NAS TELAS 1 E 2 DO PENPOT (1376x768)
+    // =========================================================================
+    const SCREENS = {
+      1: {
+        name: 'Tela 1 (Norte): Lagoa da Pampulha, Serra do Curral & Praça Sete',
+        houses: [
+          {
+            id: 'italiana',
+            name: 'TRATTORIA ITALIANA',
+            emoji: '🍝',
+            subtitle: 'Savassi & Lourdes • Forno a lenha, massas artesanais e risotos',
+            box: { x: 445, y: 185, w: 230, h: 225 },
+            doorX: 561, doorY: 404,
+            cuisines: ['Italiana', 'Pizzaria'],
+            ingredients: [
+              { icon: '🍕', name: 'PIZZA NAPOLITANA', desc: 'Fermentação Natural & Lenha', keywords: ['pizza', 'fermentação natural', 'forno à lenha', 'napolitana', 'focaccia'] },
+              { icon: '🧀', name: 'MASSA & BURRATA', desc: 'Fettuccine, Nhoque & Ragu', keywords: ['massa', 'nhoque', 'burrata', 'fettuccine', 'lasanha', 'ravioli', 'carbonara'] },
+              { icon: '🍚', name: 'RISOTO CREMOSO', desc: 'Funghi, Trufas & Camarão', keywords: ['risoto', 'risotto', 'funghi', 'trufado', 'arroz'] },
+              { icon: '🥩', name: 'PARMEGIANA', desc: 'Mignon gratinado ao forno', keywords: ['parmegiana', 'mignon', 'polpetone', 'escalope'] }
+            ]
+          },
+          {
+            id: 'japonesa',
+            name: 'IZAKAYA & SUSHIYA',
+            emoji: '🍣',
+            subtitle: 'Tradição Oriental • Cortes frescos, combinados autorais e lámen',
+            box: { x: 975, y: 110, w: 280, h: 300 },
+            doorX: 1115, doorY: 430,
+            cuisines: ['Japonesa', 'Asiática', 'Oriental'],
+            ingredients: [
+              { icon: '🍣', name: 'SASHIMI & NIGIRI', desc: 'Salmão, Atum & Trufados', keywords: ['sashimi', 'nigiri', 'sushi', 'salmão', 'atum', 'combinado'] },
+              { icon: '🍜', name: 'LÁMEN & QUENTES', desc: 'Lámen, Yakisoba & Guioza', keywords: ['lámen', 'ramen', 'yakisoba', 'guioza', 'quente', 'tempurá'] },
+              { icon: '🍋', name: 'CEVICHE & NIKKEI', desc: 'Tartar, Carpaccio & Peruano', keywords: ['ceviche', 'tartar', 'carpaccio', 'autoral', 'peixe'] },
+              { icon: '🍱', name: 'FESTIVAL JAPONÊS', desc: 'Rodízio, Temaki & Saquê', keywords: ['festival', 'rodízio', 'temaki', 'saquê', 'rolls'] }
+            ]
+          },
+          {
+            id: 'mineira',
+            name: 'COZINHA MINEIRA RAIZ',
+            emoji: '🥘',
+            subtitle: 'Santa Tereza • Fogão a lenha, panelas de barro e queijo canastra',
+            box: { x: 148, y: 495, w: 444, h: 245 },
+            doorX: 377, doorY: 733,
+            cuisines: ['Mineira', 'Brasileira', 'Regional'],
+            ingredients: [
+              { icon: '🥓', name: 'TROPEIRO & TORRESMO', desc: 'Torresmo de barriga & couve', keywords: ['tropeiro', 'torresmo', 'barriga', 'porco', 'costelinha', 'feijoada'] },
+              { icon: '🍲', name: 'FRANGO COM QUIABO', desc: 'Galinhada, rabada & angu', keywords: ['frango', 'quiabo', 'galinhada', 'rabada', 'angu', 'mineir'] },
+              { icon: '🧀', name: 'CARNE DE SOL & QUEIJO', desc: 'Mandioca na manteiga & Canastra', keywords: ['carne de sol', 'mandioca', 'queijo', 'canastra', 'manteiga'] },
+              { icon: '🍮', name: 'DOCES MINEIROS', desc: 'Goiabada quente & Doce de leite', keywords: ['goiabada', 'doce de leite', 'queijo', 'pudim'] }
+            ]
+          },
+          {
+            id: 'brasa',
+            name: 'PARRILLA & BRASA',
+            emoji: '🥩',
+            subtitle: 'Fogo Forte • Cortes nobres Angus, parrilla uruguaia e defumados',
+            box: { x: 985, y: 460, w: 370, h: 280 },
+            doorX: 1077, doorY: 746,
+            cuisines: ['Carnes', 'Churrascaria', 'Parrilla', 'Steakhouse', 'Brasileira', 'Contemporânea'],
+            ingredients: [
+              { icon: '🥩', name: 'ANCHO & CHORIZO', desc: 'Cortes altos na parrilla', keywords: ['ancho', 'chorizo', 'parrilla', 'brasa', 'cortes', 'carne'] },
+              { icon: '🔥', name: 'PICANHA & COSTELA', desc: 'Costela no fogo de chão & farofa', keywords: ['picanha', 'costela', 'churrasco', 'cupim', 'fraldinha'] },
+              { icon: '🍷', name: 'MEDALHÃO MIGNON', desc: 'Mignon com risoto e vinho', keywords: ['mignon', 'medalhão', 'filé', 'gorgonzola', 'vinho'] },
+              { icon: '🍖', name: 'DEFUMADOS & CHOPES', desc: 'Croquete defumado & linguiça', keywords: ['defumad', 'linguiça', 'croquete', 'chope', 'burger'] }
+            ]
+          }
+        ]
+      },
+      2: {
+        name: 'Tela 2 (Sul): Mercado Central, Praça da Liberdade & Viaduto Santa Tereza',
+        houses: [
+          {
+            id: 'mercado',
+            name: 'MERCADO CENTRAL & BOTECOS',
+            emoji: '🍺',
+            subtitle: 'Cultura de Boteco BH • Tira-gosto premiado, chope gelado e queijos',
+            box: { x: 10, y: 10, w: 490, h: 320 },
+            doorX: 299, doorY: 284,
+            cuisines: ['Bar', 'Boteco', 'Petiscos', 'Brasileira', 'Mineira'],
+            ingredients: [
+              { icon: '🍺', name: 'PETISCOS DE BOTECO', desc: 'Bolinhos, croquetes e porções', keywords: ['petisco', 'porções', 'bolinho', 'croquete', 'bar', 'happy hour'] },
+              { icon: '🧀', name: 'QUEIJOS & EMPÓRIO', desc: 'Tábua de queijos, embutidos e pão', keywords: ['queijo', 'empório', 'bruschetta', 'tábua', 'artesanal'] },
+              { icon: '🍹', name: 'DRINKS AUTORAIS', desc: 'Coquetelaria criativa e gin', keywords: ['drinks', 'coquetelaria', 'coquetéis', 'autoral', 'chope'] },
+              { icon: '🥩', name: 'ESPETOS & TIRA-GOSTO', desc: 'Espetinhos, iscas de filé e mandioca', keywords: ['espeto', 'iscas', 'tira-gosto', 'linguiça', 'mandioca'] }
+            ]
+          },
+          {
+            id: 'cafe',
+            name: 'CAFÉ, DOCES & BRUNCH',
+            emoji: '☕',
+            subtitle: 'Cafeterias & Confeitarias • Cafés especiais, croissants, tortas e gelatos',
+            box: { x: 985, y: 10, w: 380, h: 300 },
+            doorX: 1179, doorY: 288,
+            cuisines: ['Cafeteria', 'Confeitaria', 'Sorveteria', 'Padaria'],
+            ingredients: [
+              { icon: '🥐', name: 'CROISSANT & BRUNCH', desc: 'Folhados franceses e ovos beneditinos', keywords: ['croissant', 'brunch', 'pão', 'café', 'sanduíche'] },
+              { icon: '🍰', name: 'TORTAS, DONUTS & COOKIES', desc: 'Doces artesanais, brownie e red velvet', keywords: ['doce', 'cookie', 'donut', 'brownie', 'torta', 'chocolate'] },
+              { icon: '🍨', name: 'GELATO & SORVETES', desc: 'Sorvetes artesanais e pistache', keywords: ['sorvete', 'gelato', 'pistache', 'açaí', 'cremoso'] },
+              { icon: '☕', name: 'CAFÉS ESPECIAIS', desc: 'Grãos mineiros, cappuccino e espresso', keywords: ['café', 'cappuccino', 'espresso', 'confeitaria'] }
+            ]
+          },
+          {
+            id: 'burger',
+            name: 'BURGER & PUB ARTESANAL',
+            emoji: '🍔',
+            subtitle: 'Smash Burgers, blends defumados na brasa, batata rústica e cerveja IPA',
+            box: { x: 25, y: 425, w: 365, h: 315 },
+            doorX: 205, doorY: 725,
+            cuisines: ['Hamburgueria', 'Pub', 'Americana', 'Bar'],
+            ingredients: [
+              { icon: '🍔', name: 'BURGER ARTESANAL', desc: 'Blend suculento, cheddar e bacon', keywords: ['burger', 'hambúrguer', 'blend', 'bacon', 'cheddar'] },
+              { icon: '🍟', name: 'SMASH & FRITAS', desc: 'Borda rendada crocante e batatas', keywords: ['smash', 'batata', 'fritas', 'pão', 'molho'] },
+              { icon: '🍺', name: 'CERVEJAS ARTESANAIS', desc: 'Growleria, IPA, Pilsen e chopes', keywords: ['cerveja', 'artesanal', 'chope', 'growler', 'pub'] },
+              { icon: '🥤', name: 'MILKSHAKE & RIBS', desc: 'Costelinha barbecue e shakes', keywords: ['milkshake', 'costelinha', 'barbecue', 'americana'] }
+            ]
+          },
+          {
+            id: 'bistro',
+            name: 'BISTRÔ NIEMEYER & CONTEMPORÂNEO',
+            emoji: '🍷',
+            subtitle: 'Alta Gastronomia • Pratos autorais, frutos do mar e carta de vinhos',
+            box: { x: 515, y: 525, w: 360, h: 230 },
+            doorX: 695, doorY: 515,
+            cuisines: ['Contemporânea', 'Bistrô', 'Francesa', 'Europeia', 'Internacional', 'Frutos do Mar', 'Autoral'],
+            ingredients: [
+              { icon: '🐙', name: 'POLVO & FRUTOS DO MAR', desc: 'Polvo grelhado, camarão, peixes e moqueca', keywords: ['polvo', 'camarão', 'frutos do mar', 'peixe', 'salmão', 'ostras'] },
+              { icon: '🦆', name: 'COZINHA DE AUTOR', desc: 'Arroz de pato, cordeiro e pratos de chef', keywords: ['pato', 'chef', 'autoral', 'cordeiro', 'contemporânea'] },
+              { icon: '🍷', name: 'WINE BAR & FONDUES', desc: 'Rótulos selecionados, bruschettas e queijos', keywords: ['vinho', 'carta de vinhos', 'wine', 'bistrô', 'europeia'] },
+              { icon: '🍽️', name: 'MENU DEGUSTAÇÃO', desc: 'Entrada + Principal + Sobremesa especial', keywords: ['degustação', 'risoto', 'mignon', 'nhoque', 'jantar'] }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3.1 SISTEMA DE COLISÕES FÍSICAS (AABB) E SLIDE PHYSICS (TELAS 1 E 2)
+    // =========================================================================
+    const SCREEN_OBSTACLES = {
+  "1": [
+    {
+      "id": "sky_border",
+      "name": "Serra do Curral & Céu",
+      "x": 7,
+      "y": -22,
+      "w": 1376,
+      "h": 145,
+      "type": "boundary"
+    },
+    {
+      "id": "border_west",
+      "name": "Limite Oeste",
+      "x": 0,
+      "y": 0,
+      "w": 22,
+      "h": 768,
+      "type": "boundary"
+    },
+    {
+      "id": "border_east",
+      "name": "Limite Leste",
+      "x": 1345,
+      "y": -6,
+      "w": 22,
+      "h": 768,
+      "type": "boundary"
+    },
+    {
+      "id": "curb_south_west",
+      "name": "Mureta Sul Oeste",
+      "x": 0,
+      "y": 752,
+      "w": 710,
+      "h": 16,
+      "type": "boundary"
+    },
+    {
+      "id": "curb_south_east",
+      "name": "Mureta Sul Leste",
+      "x": 870,
+      "y": 752,
+      "w": 506,
+      "h": 16,
+      "type": "boundary"
+    },
+    {
+      "id": "lagoa_pampulha",
+      "name": "Lagoa da Pampulha (Água)",
+      "x": 7,
+      "y": 142,
+      "w": 316,
+      "h": 218,
+      "water": true,
+      "type": "water"
+    },
+    {
+      "id": "trattoria_base",
+      "name": "Trattoria Italiana (Base)",
+      "x": 454,
+      "y": 291,
+      "w": 194,
+      "h": 95,
+      "type": "building"
+    },
+    {
+      "id": "izakaya_base",
+      "name": "Izakaya & Sushiya (Base)",
+      "x": 988,
+      "y": 215,
+      "w": 280,
+      "h": 190,
+      "type": "building"
+    },
+    {
+      "id": "mineira_base",
+      "name": "Cozinha Mineira Raiz (Base)",
+      "x": 173,
+      "y": 572,
+      "w": 367,
+      "h": 157,
+      "type": "building"
+    },
+    {
+      "id": "brasa_base",
+      "name": "Parrilla & Brasa (Base)",
+      "x": 1003,
+      "y": 529,
+      "w": 329,
+      "h": 204,
+      "type": "building"
+    },
+    {
+      "id": "ipe_amarelo_trunk",
+      "name": "Tronco do Ipê Amarelo",
+      "x": 412,
+      "y": 395,
+      "w": 34,
+      "h": 24,
+      "type": "tree"
+    },
+    {
+      "id": "palmeira_trunk",
+      "name": "Tronco da Palmeira Imperial",
+      "x": 65,
+      "y": 442,
+      "w": 28,
+      "h": 22,
+      "type": "tree"
+    },
+    {
+      "id": "ipe_rosa_trunk",
+      "name": "Tronco do Ipê Rosa",
+      "x": 935,
+      "y": 470,
+      "w": 34,
+      "h": 24,
+      "type": "tree"
+    },
+    {
+      "id": "water_4mv9",
+      "name": "Água / Lagoa",
+      "x": 322,
+      "y": 172,
+      "w": 118,
+      "h": 144,
+      "type": "water",
+      "water": true
+    },
+    {
+      "id": "tree_4xqh",
+      "name": "Tronco Árvore",
+      "x": 395,
+      "y": 407,
+      "w": 14,
+      "h": 18,
+      "type": "tree",
+      "water": false
+    },
+    {
+      "id": "tree_59l6",
+      "name": "Tronco Árvore",
+      "x": 695,
+      "y": 231,
+      "w": 17,
+      "h": 17,
+      "type": "tree",
+      "water": false
+    },
+    {
+      "id": "tree_5g4s",
+      "name": "Tronco Árvore",
+      "x": 931,
+      "y": 306,
+      "w": 26,
+      "h": 28,
+      "type": "tree",
+      "water": false
+    },
+    {
+      "id": "tree_5npq",
+      "name": "Tronco Árvore",
+      "x": 761,
+      "y": 244,
+      "w": 23,
+      "h": 19,
+      "type": "tree",
+      "water": false
+    },
+    {
+      "id": "tree_5t08",
+      "name": "Tronco Árvore",
+      "x": 962,
+      "y": 206,
+      "w": 15,
+      "h": 44,
+      "type": "tree",
+      "water": false
+    },
+    {
+      "id": "tree_5zql",
+      "name": "Tronco Árvore",
+      "x": 644,
+      "y": 572,
+      "w": 26,
+      "h": 81,
+      "type": "tree",
+      "water": false
+    },
+    {
+      "id": "prop_85zu",
+      "name": "Objeto / Poste",
+      "x": 788,
+      "y": 457,
+      "w": 72,
+      "h": 47,
+      "type": "prop",
+      "water": false
+    }
+  ],
+  "2": [
+    {
+      "id": "border_west_s2",
+      "name": "Limite Oeste",
+      "x": 0,
+      "y": 0,
+      "w": 22,
+      "h": 768,
+      "type": "boundary"
+    },
+    {
+      "id": "border_east_s2",
+      "name": "Limite Leste",
+      "x": 1354,
+      "y": 0,
+      "w": 22,
+      "h": 768,
+      "type": "boundary"
+    },
+    {
+      "id": "border_south_s2",
+      "name": "Limite Sul (Bairro Lourdes)",
+      "x": 0,
+      "y": 742,
+      "w": 1376,
+      "h": 26,
+      "type": "boundary"
+    },
+    {
+      "id": "curb_north_west",
+      "name": "Mureta Norte Oeste",
+      "x": 0,
+      "y": 0,
+      "w": 610,
+      "h": 90,
+      "type": "boundary"
+    },
+    {
+      "id": "curb_north_east",
+      "name": "Mureta Norte Leste",
+      "x": 770,
+      "y": 0,
+      "w": 606,
+      "h": 90,
+      "type": "boundary"
+    },
+    {
+      "id": "mercado_base",
+      "name": "Mercado Central & Botecos (Base)",
+      "x": 6,
+      "y": 108,
+      "w": 490,
+      "h": 116,
+      "type": "building"
+    },
+    {
+      "id": "cafe_base",
+      "name": "Café, Doces & Brunch (Base)",
+      "x": 995,
+      "y": 73,
+      "w": 375,
+      "h": 185,
+      "type": "building"
+    },
+    {
+      "id": "burger_base",
+      "name": "Burger & Pub Artesanal (Base)",
+      "x": 22,
+      "y": 527,
+      "w": 350,
+      "h": 179,
+      "type": "building"
+    },
+    {
+      "id": "bistro_base",
+      "name": "Bistrô Niemeyer (Base)",
+      "x": 525,
+      "y": 574,
+      "w": 355,
+      "h": 195,
+      "type": "building"
+    },
+    {
+      "id": "viaduto_arcos_right",
+      "name": "Mureta Viaduto Santa Tereza (Leste)",
+      "x": 906,
+      "y": 374,
+      "w": 14,
+      "h": 21,
+      "type": "prop"
+    },
+    {
+      "id": "canteiro_central",
+      "name": "Canteiro da Praça da Liberdade",
+      "x": 627,
+      "y": 389,
+      "w": 120,
+      "h": 55,
+      "type": "prop"
+    },
+    {
+      "id": "ipe_roxo_trunk",
+      "name": "Tronco do Ipê Roxo",
+      "x": 430,
+      "y": 490,
+      "w": 34,
+      "h": 24,
+      "type": "tree"
+    },
+    {
+      "id": "building_cah9",
+      "name": "Parede / Casa",
+      "x": 6,
+      "y": 234,
+      "w": 220,
+      "h": 86,
+      "type": "building",
+      "water": false
+    },
+    {
+      "id": "building_jxvm",
+      "name": "Parede / Casa",
+      "x": 1213,
+      "y": 444,
+      "w": 46,
+      "h": 72,
+      "type": "building",
+      "water": false
+    },
+    {
+      "id": "building_kupo",
+      "name": "Parede / Casa",
+      "x": 1270,
+      "y": 489,
+      "w": 99,
+      "h": 84,
+      "type": "building",
+      "water": false
+    }
+  ]
+};
+
+    function getPlayerFootCollider(px, py, charId) {
+      if (charId === 'capivara') {
+        return { x: px - 15, y: py - 11, w: 30, h: 12 };
+      }
+      return { x: px - 11, y: py - 9, w: 22, h: 11 };
+    }
+
+    // Interseção entre dois retângulos AABB
+    function rectsIntersect(r1, r2) {
+      return !(
+        r2.x >= r1.x + r1.w ||
+        r2.x + r2.w <= r1.x ||
+        r2.y >= r1.y + r1.h ||
+        r2.y + r2.h <= r1.y
+      );
+    }
+
+    // Teste de colisão no mapa ativo (rua ou interior da casa)
+    function checkCollision(targetX, targetY, screenNum, charId) {
+      const pBox = getPlayerFootCollider(targetX, targetY, charId);
+      const list = activeHouseInterior
+        ? getInteriorObstacles(activeHouseInterior)
+        : (SCREEN_OBSTACLES[screenNum] || []);
+
+      for (const obs of list) {
+        if (obs.water && charId === 'capivara') {
+          // Capivara nada livremente na água!
+          continue;
+        }
+        if (rectsIntersect(pBox, obs)) {
+          return obs; // Colidiu com este obstáculo
+        }
+      }
+      return null;
+    }
+
+    // Física com deslizamento em paredes (slide physics)
+    function movePlayerWithCollision(vx, vy) {
+      const newX = player.x + vx;
+      const newY = player.y + vy;
+
+      // 1. Tenta mover na diagonal completa
+      if (!checkCollision(newX, newY, currentScreen, player.character)) {
+        player.x = newX;
+        player.y = newY;
+        return true;
+      }
+
+      // 2. Se bateu na diagonal, tenta deslizar no eixo X
+      let moved = false;
+      if (!checkCollision(newX, player.y, currentScreen, player.character)) {
+        player.x = newX;
+        moved = true;
+      }
+
+      // 3. E tenta deslizar no eixo Y
+      if (!checkCollision(player.x, newY, currentScreen, player.character)) {
+        player.y = newY;
+        moved = true;
+      }
+
+      return moved;
+    }
+
+    // =========================================================================
+    // 3.1.5 SISTEMA DE PROFUNDIDADE 2.5D E Y-SORTING (SOBREPOSIÇÃO DINÂMICA)
+    // =========================================================================
+    let enableDepthSorting = true;
+    let depthTransparency = 0.70; // Opacidade translúcida do telhado quando o jogador passa por trás
+
+    const DEFAULT_DEPTH_SPRITES = {
+      1: [
+        {
+          id: "pirulito_spire",
+          name: "Obelisco da Praça Sete",
+          x: 805,
+          y: 207,
+          w: 40,
+          h: 245,
+          baseY: 458,
+          src: "assets/vila/depth/s1_pirulito_spire.png"
+        },
+        {
+          id: "tree_pampulha",
+          name: "Árvore da Pampulha",
+          x: 389,
+          y: 200,
+          w: 33,
+          h: 195,
+          baseY: 400,
+          src: "assets/vila/depth/s1_tree_pampulha.png"
+        },
+        {
+          id: "tree_plaza",
+          name: "Árvore da Praça Central",
+          x: 585,
+          y: 450,
+          w: 139,
+          h: 121,
+          baseY: 619,
+          src: "assets/vila/depth/s1_tree_plaza.png"
+        },
+        {
+          id: "mineira_roof",
+          name: "Telhado Cozinha Mineira",
+          x: 163,
+          y: 506,
+          w: 419,
+          h: 62,
+          baseY: 571,
+          src: "assets/vila/depth/s1_mineira_roof.png"
+        },
+        {
+          id: "parrilla_roof",
+          name: "Telhado Parrilla & Brasa",
+          x: 1070,
+          y: 457,
+          w: 91,
+          h: 74,
+          baseY: 562,
+          src: "assets/vila/depth/s1_parrilla_roof.png"
+        },
+        {
+          id: "trattoria_roof",
+          name: "Telhado Trattoria Italiana",
+          x: 445,
+          y: 180,
+          w: 230,
+          h: 110,
+          baseY: 290,
+          src: "assets/vila/depth/s1_trattoria_roof.png"
+        },
+        {
+          id: "izakaya_roof",
+          name: "Telhado Izakaya & Sushiya",
+          x: 980,
+          y: 110,
+          w: 290,
+          h: 130,
+          baseY: 240,
+          src: "assets/vila/depth/s1_izakaya_roof.png"
+        },
+        {
+          id: "depth_mlw5",
+          name: "Objeto 2.5D lw5",
+          x: 16,
+          y: 531,
+          w: 64,
+          h: 113,
+          baseY: 607,
+          src: null
+        },
+        {
+          id: "depth_ob81",
+          name: "Objeto 2.5D b81",
+          x: 84,
+          y: 551,
+          w: 45,
+          h: 59,
+          baseY: 610,
+          src: null
+        },
+        {
+          id: "depth_awmd",
+          name: "Objeto 2.5D wme",
+          x: 927,
+          y: 595,
+          w: 65,
+          h: 77,
+          baseY: 700,
+          src: null
+        },
+        {
+          id: "depth_bgwi",
+          name: "Objeto 2.5D gwi",
+          x: 551,
+          y: 600,
+          w: 96,
+          h: 71,
+          baseY: 715,
+          src: null
+        }
+      ],
+      2: [
+        {
+          id: "viaduto_arches",
+          name: "Arcos Viaduto Santa Tereza",
+          x: 618,
+          y: 275,
+          w: 145,
+          h: 111,
+          baseY: 389,
+          src: "assets/vila/depth/s2_viaduto_arches.png"
+        },
+        {
+          id: "bistro_roof",
+          name: "Marquise Bistrô Niemeyer",
+          x: 524,
+          y: 510,
+          w: 355,
+          h: 100,
+          baseY: 610,
+          src: "assets/vila/depth/s2_bistro_roof.png"
+        },
+        {
+          id: "depth_bgzf",
+          name: "Objeto 2.5D gzg",
+          x: 46,
+          y: 416,
+          w: 330,
+          h: 109,
+          baseY: 525,
+          src: null
+        },
+        {
+          id: "depth_d6tu",
+          name: "Objeto 2.5D 6tu",
+          x: 1045,
+          y: 259,
+          w: 90,
+          h: 74,
+          baseY: 334,
+          src: null
+        },
+        {
+          id: "depth_ddt8",
+          name: "Objeto 2.5D dt8",
+          x: 1228,
+          y: 259,
+          w: 105,
+          h: 79,
+          baseY: 338,
+          src: null
+        },
+        {
+          id: "depth_f3sc",
+          name: "Objeto 2.5D 3sd",
+          x: 870,
+          y: 276,
+          w: 88,
+          h: 102,
+          baseY: 378,
+          src: null
+        },
+        {
+          id: "depth_fe0d",
+          name: "Objeto 2.5D e0d",
+          x: 797,
+          y: 204,
+          w: 103,
+          h: 68,
+          baseY: 320,
+          src: null
+        },
+        {
+          id: "depth_fsu6",
+          name: "Objeto 2.5D su6",
+          x: 417,
+          y: 271,
+          w: 90,
+          h: 70,
+          baseY: 379,
+          src: null
+        },
+        {
+          id: "depth_g02d",
+          name: "Objeto 2.5D 02d",
+          x: 485,
+          y: 387,
+          w: 98,
+          h: 77,
+          baseY: 506,
+          src: null
+        },
+        {
+          id: "depth_g85k",
+          name: "Objeto 2.5D 85k",
+          x: 815,
+          y: 386,
+          w: 80,
+          h: 73,
+          baseY: 502,
+          src: null
+        },
+        {
+          id: "depth_gnog",
+          name: "Objeto 2.5D nog",
+          x: 935,
+          y: 604,
+          w: 151,
+          h: 160,
+          baseY: 764,
+          src: null
+        },
+        {
+          id: "depth_hbqn",
+          name: "Objeto 2.5D bqn",
+          x: 1079,
+          y: 555,
+          w: 89,
+          h: 181,
+          baseY: 740,
+          src: null
+        },
+        {
+          id: "depth_jnqb",
+          name: "Objeto 2.5D nqb",
+          x: 1175,
+          y: 518,
+          w: 141,
+          h: 124,
+          baseY: 652,
+          src: null
+        }
+      ]
+    };
+
+    const DEPTH_SPRITES = {
+      1: DEFAULT_DEPTH_SPRITES[1].map(d => ({ ...d, img: d.src ? loadImg(d.src) : null })),
+      2: DEFAULT_DEPTH_SPRITES[2].map(d => ({ ...d, img: d.src ? loadImg(d.src) : null }))
+    };
+
+    function getPlayerBoundingBox() {
+      const cfg = CHARACTER_SPRITES[player.character];
+      const h = cfg.drawH;
+      const w = cfg.drawW || 44;
+      return {
+        x: player.x - w / 2,
+        y: player.y - h + 4,
+        w: w,
+        h: h
+      };
+    }
+
+    function isPlayerOccludedBy(depthObj) {
+      const pBox = getPlayerBoundingBox();
+      return (player.y < depthObj.baseY) && rectsIntersect(pBox, depthObj);
+    }
+
+    function drawPlayerSilhouette(targetCtx, px, py, cfg, frameObj) {
+      if (!frameObj || !frameObj.img || !frameObj.img.complete) return;
+      const targetH = cfg.drawH;
+      const aspect = frameObj.img.naturalWidth / frameObj.img.naturalHeight;
+      const targetW = Math.round(targetH * aspect);
+
+      targetCtx.save();
+      targetCtx.translate(px, py - targetH / 2 + 4);
+      if (frameObj.flipX) targetCtx.scale(-1, 1);
+
+      // Brilho de Raio-X dourado para o jogador nunca se perder atrás do telhado
+      targetCtx.shadowColor = '#fde047';
+      targetCtx.shadowBlur = 14;
+      targetCtx.globalAlpha = 0.92;
+      targetCtx.drawImage(frameObj.img, -targetW / 2, -targetH / 2, targetW, targetH);
+      targetCtx.restore();
+    }
+
+    function toggleDepthSorting(force) {
+      enableDepthSorting = (force !== undefined) ? force : !enableDepthSorting;
+      const btn = document.getElementById('btnToggleDepth');
+      if (btn) {
+        btn.textContent = enableDepthSorting ? '👁️ 2.5D: ON' : '👁️ 2.5D: OFF';
+        btn.classList.toggle('blue', enableDepthSorting);
+      }
+      player.speechBubble = enableDepthSorting 
+        ? '👁️ Profundidade 2.5D Ativa! Passe por trás do obelisco, árvores e telhados!' 
+        : '👁️ Profundidade 2.5D Desativada.';
+      player.speechTimer = 160;
+    }
+
+    // Cópia padrão de fábrica para permitir "Reset"
+    const DEFAULT_SCREEN_OBSTACLES = JSON.parse(JSON.stringify(SCREEN_OBSTACLES));
+    const DEFAULT_DOORS = {
+      1: {
+        italiana: { doorX: 561, doorY: 404 },
+        japonesa: { doorX: 1115, doorY: 430 },
+        mineira: { doorX: 377, doorY: 733 },
+        brasa: { doorX: 1077, doorY: 746 }
+      },
+      2: {
+        mercado: { doorX: 299, doorY: 284 },
+        cafe: { doorX: 1179, doorY: 288 },
+        burger: { doorX: 205, doorY: 725 },
+        bistro: { doorX: 695, doorY: 515 }
+      }
+    };
+
+    // =========================================================================
+    // 3.2 FERRAMENTA VISUAL DE EDIÇÃO DE MAPA, COLISÕES E PORTAS
+    // =========================================================================
+    let debugCollisions = false;
+    let editorActive = false;
+    let editorTool = 'select'; // 'select' | 'building' | 'tree' | 'water' | 'prop' | 'depth' | 'door'
+    let selectedObstacle = null;
+    let selectedDepthObj = null;
+    let selectedDoorHouse = null;
+    let isDrawingNewBox = false;
+    let drawingBox = null;
+    let isDraggingObs = false;
+    let isResizingObs = false;
+    let isDraggingDepth = false;
+    let isResizingDepth = false;
+    let isDraggingBaseY = false;
+    let dragOffset = { x: 0, y: 0 };
+    let isMovingDoor = false;
+    let mouseCanvasPos = { x: 0, y: 0 };
+
+    function populateHouseDoorSelect() {
+      const select = document.getElementById('editorSelectHouseDoor');
+      if (!select) return;
+      select.innerHTML = '';
+      const houses = SCREENS[currentScreen]?.houses || [];
+      houses.forEach(h => {
+        const opt = document.createElement('option');
+        opt.value = h.id;
+        opt.textContent = `${h.emoji} ${h.name.split('&')[0].trim()}`;
+        select.appendChild(opt);
+      });
+      if (houses.length > 0) {
+        selectedDoorHouse = houses[0];
+      }
+    }
+
+    function toggleCollisionDebug(force) {
+      debugCollisions = (force !== undefined) ? force : !debugCollisions;
+      const btn = document.getElementById('btnToggleCollisions');
+      if (btn) {
+        btn.textContent = debugCollisions ? '🛡️ Colisões: LIGADO' : '🛡️ Colisões: OFF';
+        btn.classList.toggle('green', debugCollisions);
+      }
+      if (!editorActive) {
+        player.speechBubble = debugCollisions 
+          ? '🛡️ Modo Debug Ativo! Veja caixas vermelhas (casas), verdes (pés) e azuis (água).' 
+          : '🛡️ Modo Normal Restaurado!';
+        player.speechTimer = 160;
+      }
+    }
+
+    function toggleEditor(force) {
+      const nextState = (force !== undefined) ? force : !editorActive;
+      if (nextState && activeHouseInterior) exitHouseInterior();
+      editorActive = nextState;
+      const bar = document.getElementById('editorToolbar');
+      const btn = document.getElementById('btnToggleEditor');
+      if (bar) bar.hidden = !editorActive;
+      if (btn) btn.classList.toggle('green', editorActive);
+
+      if (editorActive) {
+        toggleCollisionDebug(true);
+        populateHouseDoorSelect();
+        player.speechBubble = '✏️ Modo Editor Ativo! Escolha a ferramenta acima e desenhe ou mova portas no mapa.';
+        player.speechTimer = 180;
+      } else {
+        selectedObstacle = null;
+        selectedDepthObj = null;
+        isDrawingNewBox = false;
+        drawingBox = null;
+        isDraggingObs = false;
+        isResizingObs = false;
+        isDraggingDepth = false;
+        isResizingDepth = false;
+        isDraggingBaseY = false;
+        isMovingDoor = false;
+      }
+    }
+
+    function setEditorTool(tool) {
+      editorTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tool === tool);
+      });
+      if (tool === 'door') {
+        const selVal = document.getElementById('editorSelectHouseDoor')?.value;
+        selectedDoorHouse = (SCREENS[currentScreen]?.houses || []).find(h => h.id === selVal);
+        player.speechBubble = selectedDoorHouse 
+          ? `🚪 Clique no mapa para posicionar a porta de: ${selectedDoorHouse.name}` 
+          : '🚪 Escolha a casa e clique no mapa!';
+        player.speechTimer = 140;
+      }
+    }
+
+    function saveEditorData() {
+      try {
+        const doorsData = { 1: {}, 2: {} };
+        for (const s of [1, 2]) {
+          for (const h of SCREENS[s].houses) {
+            doorsData[s][h.id] = { doorX: h.doorX, doorY: h.doorY };
+          }
+        }
+        const depthData = { 1: [], 2: [] };
+        for (const s of [1, 2]) {
+          for (const d of (DEPTH_SPRITES[s] || [])) {
+            depthData[s].push({
+              id: d.id,
+              name: d.name,
+              x: d.x,
+              y: d.y,
+              w: d.w,
+              h: d.h,
+              baseY: d.baseY,
+              src: d.src || (d.img && d.img.getAttribute ? d.img.getAttribute('src') : null)
+            });
+          }
+        }
+        const data = {
+          obstacles: SCREEN_OBSTACLES,
+          doors: doorsData,
+          depth: depthData
+        };
+        localStorage.setItem('bh_gourmet_map_data_v4', JSON.stringify(data));
+        player.speechBubble = '💾 Alterações salvas com sucesso no seu navegador!';
+        player.speechTimer = 140;
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    function loadEditorData() {
+      try {
+        const saved = localStorage.getItem('bh_gourmet_map_data_v4');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.obstacles) {
+            if (Array.isArray(parsed.obstacles[1])) SCREEN_OBSTACLES[1] = parsed.obstacles[1];
+            if (Array.isArray(parsed.obstacles[2])) SCREEN_OBSTACLES[2] = parsed.obstacles[2];
+          }
+          if (parsed.doors) {
+            for (const s of [1, 2]) {
+              if (parsed.doors[s]) {
+                for (const h of SCREENS[s].houses) {
+                  if (parsed.doors[s][h.id]) {
+                    h.doorX = parsed.doors[s][h.id].doorX;
+                    h.doorY = parsed.doors[s][h.id].doorY;
+                  }
+                }
+              }
+            }
+          }
+          if (parsed.depth) {
+            for (const s of [1, 2]) {
+              if (Array.isArray(parsed.depth[s])) {
+                DEPTH_SPRITES[s] = parsed.depth[s].map(item => ({
+                  id: item.id,
+                  name: item.name,
+                  x: item.x,
+                  y: item.y,
+                  w: item.w,
+                  h: item.h,
+                  baseY: item.baseY,
+                  src: item.src || null,
+                  img: item.src ? loadImg(item.src) : null
+                }));
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Erro ao carregar dados salvos do mapa:', err);
+      }
+    }
+
+    function resetEditorData() {
+      if (!confirm('Deseja restaurar todas as colisões, portas e profundidades 2.5D para o padrão original?')) return;
+      localStorage.removeItem('bh_gourmet_map_data_v4');
+      SCREEN_OBSTACLES[1] = JSON.parse(JSON.stringify(DEFAULT_SCREEN_OBSTACLES[1]));
+      SCREEN_OBSTACLES[2] = JSON.parse(JSON.stringify(DEFAULT_SCREEN_OBSTACLES[2]));
+      for (const s of [1, 2]) {
+        for (const h of SCREENS[s].houses) {
+          if (DEFAULT_DOORS[s] && DEFAULT_DOORS[s][h.id]) {
+            h.doorX = DEFAULT_DOORS[s][h.id].doorX;
+            h.doorY = DEFAULT_DOORS[s][h.id].doorY;
+          }
+        }
+      }
+      for (const s of [1, 2]) {
+        if (DEFAULT_DEPTH_SPRITES[s]) {
+          DEPTH_SPRITES[s] = DEFAULT_DEPTH_SPRITES[s].map(item => ({
+            ...item,
+            img: item.src ? loadImg(item.src) : null
+          }));
+        }
+      }
+      selectedObstacle = null;
+      selectedDepthObj = null;
+      populateHouseDoorSelect();
+      player.speechBubble = '🔄 Colisões, portas e 2.5D restauradas para o padrão!';
+      player.speechTimer = 160;
+    }
+
+    function deleteSelectedItem() {
+      if (selectedDepthObj) {
+        const list = DEPTH_SPRITES[currentScreen] || [];
+        const idx = list.indexOf(selectedDepthObj);
+        if (idx !== -1) {
+          list.splice(idx, 1);
+          player.speechBubble = `🗑️ Caixa 2.5D [${selectedDepthObj.id}] removida!`;
+          player.speechTimer = 130;
+          selectedDepthObj = null;
+          saveEditorData();
+        }
+        return;
+      }
+      if (selectedObstacle) {
+        const list = SCREEN_OBSTACLES[currentScreen] || [];
+        const idx = list.indexOf(selectedObstacle);
+        if (idx !== -1) {
+          list.splice(idx, 1);
+          player.speechBubble = `🗑️ Caixa [${selectedObstacle.id}] removida!`;
+          player.speechTimer = 130;
+          selectedObstacle = null;
+          saveEditorData();
+        }
+      }
+    }
+
+    function deleteSelectedObstacle() {
+      deleteSelectedItem();
+    }
+
+    function exportEditorData() {
+      const doorsData = { 1: {}, 2: {} };
+      for (const s of [1, 2]) {
+        for (const h of SCREENS[s].houses) {
+          doorsData[s][h.id] = { name: h.name, doorX: h.doorX, doorY: h.doorY };
+        }
+      }
+      const depthData = { 1: [], 2: [] };
+      for (const s of [1, 2]) {
+        for (const d of (DEPTH_SPRITES[s] || [])) {
+          depthData[s].push({
+            id: d.id,
+            name: d.name,
+            x: d.x,
+            y: d.y,
+            w: d.w,
+            h: d.h,
+            baseY: d.baseY,
+            src: d.src || (d.img && d.img.getAttribute ? d.img.getAttribute('src') : null)
+          });
+        }
+      }
+      const code = `// =========================================================================\n// DADOS DO MAPA DE BELO HORIZONTE (GERADO PELO EDITOR VISUAL)\n// =========================================================================\n\nconst SCREEN_OBSTACLES = ${JSON.stringify(SCREEN_OBSTACLES, null, 2)};\n\nconst HOUSE_DOORS = ${JSON.stringify(doorsData, null, 2)};\n\nconst DEPTH_SPRITES_DATA = ${JSON.stringify(depthData, null, 2)};\n`;
+      
+      const textarea = document.getElementById('exportCodeTextarea');
+      if (textarea) textarea.value = code;
+      const dialog = document.getElementById('exportCodeDialog');
+      if (dialog) dialog.showModal();
+    }
+
+    // Carrega dados salvos se existirem
+    loadEditorData();
+
+    // =========================================================================
+    // 4. ESTADO DO JOGO E SELEÇÃO DE PERSONAGEM
+    // =========================================================================
+    let currentScreen = 1;
+    let tick = 0;
+    let animationFrameId = null;
+    let isSimulationRunning = true;
+
+    const player = {
+      character: 'roger', // 'roger' | 'bibi' | 'capivara'
+      x: 824,
+      y: 555,
+      speed: 4.3,
+      dir: 'down',
+      moving: false,
+      inWater: false,
+      victoryTimer: 0,
+      targetX: null,
+      targetY: null,
+      speechBubble: 'Escolha seu personagem: Roger, Bibi ou Capivara!',
+      speechTimer: 180
+    };
+
+    const keys = { up: false, down: false, left: false, right: false };
+
+    // Capivaras NPC na margem da Lagoa da Pampulha usando os novos sprites da pasta Sprites/capivara!
+    const capybaras = [
+      { x: 35,  y: 382, vx: 0.45, vy: 0.08, dir: 1,  state: 'walk',   timer: 110, heartTimer: 0, scale: 0.78, name: 'Capivara Filó' },
+      { x: 105, y: 432, vx: -0.35, vy: 0.06, dir: -1, state: 'eating', timer: 140, heartTimer: 0, scale: 0.96, name: 'Capivara Bentinho' }
+    ];
+
+    // Jacaré da Pampulha na água da Lagoa
+    const alligator = {
+      x: 245,
+      y: 212,
+      state: 'surfaced',
+      timer: 260
+    };
+
+    // Pétalas de Ipê Amarelo e Ipê Rosa caindo suavemente
+    const petals = Array.from({ length: 28 }, (_, i) => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: -0.35 - Math.random() * 0.4,
+      vy: 0.55 + Math.random() * 0.55,
+      color: i % 2 === 0 ? '#fde047' : '#f472b6',
+      size: 4 + (i % 3)
+    }));
+
+    const smokes = [];
+    let activeInteraction = null;
+
+    // =========================================================================
+    // 5. LÓGICA DE SELEÇÃO DE PERSONAGEM (ROGER, BIBI, CAPIVARA)
+    // =========================================================================
+    function selectCharacter(charId) {
+      if (!CHARACTER_SPRITES[charId]) return;
+      player.character = charId;
+      const cfg = CHARACTER_SPRITES[charId];
+      document.getElementById('activeCharLabel').textContent = cfg.label;
+
+      document.querySelectorAll('.char-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.char === charId);
+      });
+
+      // Se trocou de Capivara (que estava dentro da água) para humano, traz para a margem
+      if (charId !== 'capivara' && currentScreen === 1 && player.x < 420 && player.y < 380) {
+        player.y = 385;
+      }
+
+      player.victoryTimer = 65;
+      player.speechBubble = cfg.greeting;
+      player.speechTimer = 160;
+
+      if (charSelectDialog.open) {
+        charSelectDialog.close();
+      }
+    }
+
+    document.querySelectorAll('.char-card').forEach(card => {
+      card.addEventListener('click', () => {
+        selectCharacter(card.dataset.char);
+      });
+    });
+
+    document.getElementById('btnOpenCharSelect').addEventListener('click', () => {
+      charSelectDialog.showModal();
+    });
+
+    // Abre a Tela de Seleção de Personagem ao carregar a página!
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        if (!charSelectDialog.open) charSelectDialog.showModal();
+      }, 200);
+    });
+
+    // =========================================================================
+    // 6. FILTRAGEM DOS RESTAURANTES REAIS DE BH (data/restaurants.js)
+    // =========================================================================
+    const allRestaurants = Array.isArray(window.GOURMET_RESTAURANTS) ? window.GOURMET_RESTAURANTS : [];
+    const bhRestaurants = allRestaurants.filter(r => !r.city || r.city.toLowerCase().includes('belo horizonte') || r.city.toLowerCase().includes('nova lima'));
+
+    function getRestaurantsForIngredient(house, ingredient) {
+      const kwList = ingredient.keywords.map(k => k.toLowerCase());
+      const houseCuisines = house.cuisines.map(c => c.toLowerCase());
+
+      const scored = bhRestaurants.map(r => {
+        let score = 0;
+        const rCuisine = (r.cuisine || '').toLowerCase();
+        const rDesc = (r.description || '').toLowerCase();
+        const rName = (r.name || '').toLowerCase();
+        const rHighlights = (r.highlights || []).join(' ').toLowerCase();
+
+        if (houseCuisines.some(c => rCuisine.includes(c))) score += 5;
+        for (const kw of kwList) {
+          if (rHighlights.includes(kw)) score += 8;
+          if (rName.includes(kw)) score += 6;
+          if (rDesc.includes(kw)) score += 3;
+        }
+
+        const numRating = parseFloat(String(r.rating || '4.5').replace(',', '.')) || 4.5;
+        return { restaurant: r, score, numRating };
+      })
+      .filter(item => item.score >= 5)
+      .sort((a, b) => (b.score - a.score) || (b.numRating - a.numRating));
+
+      return scored.slice(0, 5).map(s => s.restaurant);
+    }
+
+    // =========================================================================
+    // 6.5 CENÁRIOS INTERNOS JOGÁVEIS DAS 8 CASAS (BASEADO NO ESTÚDIO PENPOT/SVG)
+    // =========================================================================
+    let activeHouseInterior = null;
+    let savedExteriorPos = null;
+    let interiorFadeAlpha = 0;
+    let interiorExitGrace = 0;
+    const interiorCanvasCache = {};
+    const INTERIOR_STATION_XS = [150, 440, 770, 1060];
+    const INTERIOR_STATION_W = 166;
+    const INTERIOR_STATION_CENTERS = INTERIOR_STATION_XS.map(x => x + INTERIOR_STATION_W / 2);
+
+    const INTERIOR_THEMES = {
+      italiana: {
+        chefName: 'PIZZAIOLO LUIGI',
+        chefEmoji: '👨‍🍳',
+        greeting: '🍝 Benvenuto à Trattoria! Explore as 4 estações no balcão!',
+        decorType: 'forno_pizza',
+        palette: {
+          wall: '#7c2d12', wallTrim: '#9a3412', floorA: '#5c3a21', floorB: '#6b4427',
+          counter: '#451a03', counterTop: '#d97706', accent: '#fde047', carpet: '#dc2626'
+        },
+        propsLeft: ['PRATELEIRA DE AZEITES', '& BARRIS DE CHIANTI'],
+        propsCenter: ['🔥 FORNO A LENHA', 'DE TIJOLINHOS'],
+        propsRight: ['RÉSTIAS DE ALHO', '& MANJERICÃO FRESCO'],
+        tables: [
+          { x: 190, y: 475, w: 175, h: 95, label: 'Mesa Xadrez 1', cloth: '#dc2626', checkered: true },
+          { x: 1010, y: 475, w: 175, h: 95, label: 'Mesa Xadrez 2', cloth: '#dc2626', checkered: true }
+        ]
+      },
+      japonesa: {
+        chefName: 'ITAMAE KENJI',
+        chefEmoji: '🧑‍🍳',
+        greeting: '🍣 Irasshaimase! Escolha uma estação no balcão omakase!',
+        decorType: 'shoji_sakura',
+        palette: {
+          wall: '#1c1917', wallTrim: '#44403c', floorA: '#292524', floorB: '#362f2d',
+          counter: '#57534e', counterTop: '#d6d3d1', accent: '#f87171', carpet: '#1d4ed8'
+        },
+        propsLeft: ['🏮 LANTERNAS CHOCHIN', '& GARRAFAS DE SAQUÊ'],
+        propsCenter: ['🎋 PAINEL SHOJI', '& CEREJEIRA BONSAI'],
+        propsRight: ['🍜 CALDEIRÃO DE LÁMEN', '& PRATELEIRA ORIENTAL'],
+        tables: [
+          { x: 195, y: 480, w: 185, h: 95, label: 'Mesa Tatame Oeste', cloth: '#1e3a8a' },
+          { x: 995, y: 480, w: 185, h: 95, label: 'Mesa Tatame Leste', cloth: '#1e3a8a' }
+        ]
+      },
+      mineira: {
+        chefName: 'DONA MARIA DA ROÇA',
+        chefEmoji: '👩‍🍳',
+        greeting: '🥘 Entre e sinta o cheirinho do fogão a lenha e queijo canastra!',
+        decorType: 'fogao_lenha',
+        palette: {
+          wall: '#78350f', wallTrim: '#a16207', floorA: '#653b1f', floorB: '#744525',
+          counter: '#451a03', counterTop: '#ca8a04', accent: '#fde047', carpet: '#15803d'
+        },
+        propsLeft: ['🧀 PRATELEIRA DE', 'QUEIJO CANASTRA'],
+        propsCenter: ['🔥 FOGÃO A LENHA', 'COM PANELAS DE BARRO'],
+        propsRight: ['🪵 BARRIL DE CACHAÇA', '& DOCES EM COMPOTA'],
+        tables: [
+          { x: 180, y: 475, w: 190, h: 95, label: 'Mesa Fazenda 1', cloth: '#ca8a04' },
+          { x: 1005, y: 475, w: 190, h: 95, label: 'Mesa Fazenda 2', cloth: '#ca8a04' }
+        ]
+      },
+      brasa: {
+        chefName: 'ASSADOR GAÚCHO',
+        chefEmoji: '👨‍🍳',
+        greeting: '🥩 Brasa acesa na parrilla! Escolha seu corte no balcão!',
+        decorType: 'parrilla',
+        palette: {
+          wall: '#271714', wallTrim: '#57281e', floorA: '#3b231b', floorB: '#472a21',
+          counter: '#29150f', counterTop: '#ea580c', accent: '#fb923c', carpet: '#991b1b'
+        },
+        propsLeft: ['🪵 PILHA DE LENHA', 'DE EUCALIPTO'],
+        propsCenter: ['🔥 PARRILLA URUGUAIA', 'BRASA VIVA & GRELHA'],
+        propsRight: ['🍺 TORNEIRAS DE CHOPE', '& ADEGA DE TINTOS'],
+        tables: [
+          { x: 190, y: 475, w: 180, h: 95, label: 'Mesa Rústica 1', cloth: '#7c2d12' },
+          { x: 1005, y: 475, w: 180, h: 95, label: 'Mesa Rústica 2', cloth: '#7c2d12' }
+        ]
+      },
+      mercado: {
+        chefName: 'SEU ZÉ DO BOX 42',
+        chefEmoji: '🤠',
+        greeting: '🍺 Bem-vindo ao Mercado Central! Queijo, pimenta e tira-gosto!',
+        decorType: 'mercado_boxes',
+        palette: {
+          wall: '#1e3a5f', wallTrim: '#2563eb', floorA: '#475569', floorB: '#64748b',
+          counter: '#78350f', counterTop: '#fbbf24', accent: '#fde047', carpet: '#b45309'
+        },
+        propsLeft: ['🧀 EMPÓRIO DE QUEIJOS', '& POTES DE PIMENTA'],
+        propsCenter: ['🏮 PLACA BOX 42', '& ESTUFA DE TIRA-GOSTO'],
+        propsRight: ['🍺 CHOPEIRA SUADA', '& ENGRADADOS RETRÔ'],
+        tables: [
+          { x: 185, y: 480, w: 150, h: 90, label: 'Mesa Amarela 1', cloth: '#eab308' },
+          { x: 613, y: 500, w: 150, h: 90, label: 'Mesa Boteco Centro', cloth: '#eab308' },
+          { x: 1040, y: 480, w: 150, h: 90, label: 'Mesa Amarela 2', cloth: '#eab308' }
+        ]
+      },
+      cafe: {
+        chefName: 'BARISTA CLARA',
+        chefEmoji: '👩‍🍳',
+        greeting: '☕ Café fresquinho do Cerrado Mineiro e croissants saindo do forno!',
+        decorType: 'cafe_espresso',
+        palette: {
+          wall: '#78350f', wallTrim: '#d97706', floorA: '#d6c3a5', floorB: '#bfa684',
+          counter: '#422006', counterTop: '#fef3c7', accent: '#f59e0b', carpet: '#be185d'
+        },
+        propsLeft: ['🍨 FREEZER VITRINE', 'DE GELATO PISTACHE'],
+        propsCenter: ['☕ MÁQUINA DE ESPRESSO', '& GRÃOS DO CERRADO'],
+        propsRight: ['🥐 VITRINE ILUMINADA', 'CROISSANTS & TORTAS'],
+        tables: [
+          { x: 205, y: 475, w: 150, h: 95, label: 'Mesinha Flores 1', cloth: '#f472b6' },
+          { x: 1020, y: 475, w: 150, h: 95, label: 'Mesinha Flores 2', cloth: '#f472b6' }
+        ]
+      },
+      burger: {
+        chefName: 'CHAPEIRO MAX',
+        chefEmoji: '🧑‍🍳',
+        greeting: '🍔 Chapa quente e torneiras de IPA geladas! Qual vai ser hoje?',
+        decorType: 'burger_chapa',
+        palette: {
+          wall: '#18181b', wallTrim: '#3f3f46', floorA: '#27272a', floorB: '#323238',
+          counter: '#09090b', counterTop: '#71717a', accent: '#f43f5e', carpet: '#e11d48'
+        },
+        propsLeft: ['🕹️ FLIPERAMA RETRÔ', '& BARRIS DE PUB'],
+        propsCenter: ['🔥 COIFA INOX & CHAPA', 'LETREIRO NEON BURGER'],
+        propsRight: ['🍺 TAP LIST IPA NO GIZ', '& MILKSHAKE STATION'],
+        tables: [
+          { x: 195, y: 475, w: 175, h: 95, label: 'Mesa Pub Couro 1', cloth: '#be123c' },
+          { x: 1005, y: 475, w: 175, h: 95, label: 'Mesa Pub Couro 2', cloth: '#be123c' }
+        ]
+      },
+      bistro: {
+        chefName: 'CHEF HELENA',
+        chefEmoji: '👩‍🍳',
+        greeting: '🍷 Bem-vindo ao Bistrô Niemeyer! Alta gastronomia na Pampulha!',
+        decorType: 'niemeyer_bulcao',
+        palette: {
+          wall: '#0f172a', wallTrim: '#38bdf8', floorA: '#1e293b', floorB: '#283548',
+          counter: '#020617', counterTop: '#e2e8f0', accent: '#38bdf8', carpet: '#0369a1'
+        },
+        propsLeft: ['🟦 PAINEL DE AZULEJOS', 'ESTILO ATHOS BULCÃO'],
+        propsCenter: ['✨ CHEF’S TABLE', 'LUMINÁRIAS DOURADAS'],
+        propsRight: ['🍷 ADEGA CLIMATIZADA', '& CRISTALEIRA'],
+        tables: [
+          { x: 195, y: 475, w: 175, h: 95, label: 'Mesa Velas 1', cloth: '#0284c7' },
+          { x: 1005, y: 475, w: 175, h: 95, label: 'Mesa Velas 2', cloth: '#0284c7' }
+        ]
+      }
+    };
+
+    function getInteriorObstacles(interior) {
+      if (!interior) return [];
+      const obs = [
+        { id: 'int_wall_north', name: 'Parede Fundo', x: 0, y: 0, w: 1376, h: 256, type: 'boundary' },
+        { id: 'int_wall_west', name: 'Parede Oeste', x: 0, y: 0, w: 46, h: 768, type: 'boundary' },
+        { id: 'int_wall_east', name: 'Parede Leste', x: 1330, y: 0, w: 46, h: 768, type: 'boundary' },
+        { id: 'int_wall_sw', name: 'Rodapé Sudoeste', x: 0, y: 726, w: 590, h: 42, type: 'boundary' },
+        { id: 'int_wall_se', name: 'Rodapé Sudeste', x: 786, y: 726, w: 590, h: 42, type: 'boundary' },
+        { id: 'int_counter', name: 'Balcão Principal', x: 115, y: 258, w: 1146, h: 114, type: 'building' }
+      ];
+      interior.theme.tables.forEach((t, idx) => {
+        obs.push({
+          id: `int_table_${idx + 1}`,
+          name: t.label,
+          x: t.x + 8,
+          y: t.y + 38,
+          w: t.w - 16,
+          h: t.h - 28,
+          type: 'prop'
+        });
+      });
+      return obs;
+    }
+
+    function getInteriorDepthObjects(interior) {
+      if (!interior) return [];
+      return interior.theme.tables.map((t, idx) => ({
+        id: `int_depth_table_${idx + 1}`,
+        name: t.label,
+        x: t.x - 6,
+        y: t.y - 24,
+        w: t.w + 12,
+        h: t.h + 22,
+        baseY: t.y + t.h - 22
+      }));
+    }
+
+    function drawRoundedRect(targetCtx, x, y, w, h, r) {
+      targetCtx.beginPath();
+      targetCtx.roundRect(x, y, w, h, r);
+    }
+
+    function getInteriorSceneCanvas(house) {
+      if (interiorCanvasCache[house.id]) return interiorCanvasCache[house.id];
+
+      const theme = INTERIOR_THEMES[house.id] || INTERIOR_THEMES.italiana;
+      const p = theme.palette;
+      const off = document.createElement('canvas');
+      off.width = W;
+      off.height = H;
+      const octx = off.getContext('2d');
+
+      // 1. Parede Superior (Y: 0..220) com textura sutil 16-bit
+      octx.fillStyle = p.wall;
+      octx.fillRect(0, 0, W, 220);
+
+      // Detalhe de textura na parede conforme estilo
+      if (theme.decorType === 'niemeyer_bulcao') {
+        // Painel geométrico azul/branco estilo Athos Bulcão na parede!
+        for (let bx = 56; bx < W - 56; bx += 44) {
+          for (let by = 16; by < 196; by += 44) {
+            octx.fillStyle = ((bx + by) % 88 === 0) ? '#e0f2fe' : '#0284c7';
+            octx.globalAlpha = 0.22;
+            octx.fillRect(bx, by, 40, 40);
+            octx.fillStyle = '#38bdf8';
+            octx.beginPath();
+            octx.moveTo(bx, by);
+            octx.lineTo(bx + 40, by + (((bx / 44) % 2 === 0) ? 40 : 0));
+            octx.lineTo(bx, by + 40);
+            octx.fill();
+          }
+        }
+        octx.globalAlpha = 1;
+      } else {
+        // Tijolinhos ou ripas 16-bit na parede
+        octx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        for (let by = 12; by < 200; by += 24) {
+          const offset = ((by / 24) % 2) * 28;
+          for (let bx = 20 + offset; bx < W - 20; bx += 56) {
+            octx.fillRect(bx, by, 50, 18);
+          }
+        }
+      }
+
+      // Rodapé superior da parede
+      octx.fillStyle = p.wallTrim;
+      octx.fillRect(0, 206, W, 14);
+      octx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      octx.fillRect(0, 218, W, 6);
+
+      // 2. Piso Quadriculado / Ladrilho / Tábuas (Y: 220..768)
+      const tileSize = 64;
+      for (let ty = 220; ty < H; ty += tileSize) {
+        for (let tx = 0; tx < W; tx += tileSize) {
+          const isAlt = ((tx / tileSize) + Math.floor((ty - 220) / tileSize)) % 2 === 0;
+          octx.fillStyle = isAlt ? p.floorA : p.floorB;
+          octx.fillRect(tx, ty, tileSize, tileSize);
+          octx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+          octx.lineWidth = 1;
+          octx.strokeRect(tx, ty, tileSize, tileSize);
+        }
+      }
+
+      // Molduras das paredes laterais e inferior (deixando porta no centro)
+      octx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      octx.fillRect(0, 0, 44, H);
+      octx.fillRect(W - 44, 0, 44, H);
+      octx.fillRect(0, H - 36, 590, 36);
+      octx.fillRect(786, H - 36, W - 786, 36);
+      octx.strokeStyle = p.wallTrim;
+      octx.lineWidth = 3;
+      octx.strokeRect(44, 220, W - 88, H - 256);
+
+      // 3. Equipamentos de Parede (Esquerda, Centro, Direita)
+      const drawWallPanel = (x, y, w, h, lines, borderCol, titleCol) => {
+        octx.save();
+        octx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+        drawRoundedRect(octx, x, y, w, h, 8);
+        octx.fill();
+        octx.strokeStyle = borderCol;
+        octx.lineWidth = 3;
+        octx.stroke();
+
+        octx.fillStyle = titleCol;
+        octx.font = '10px "Press Start 2P", monospace';
+        octx.textAlign = 'center';
+        lines.forEach((ln, idx) => {
+          octx.fillText(ln, x + w / 2, y + h / 2 - ((lines.length - 1) * 10) + idx * 20);
+        });
+        octx.restore();
+      };
+
+      drawWallPanel(76, 36, 330, 150, theme.propsLeft, p.wallTrim, '#f8fafc');
+      drawWallPanel(448, 24, 480, 168, theme.propsCenter, p.accent, p.accent);
+      drawWallPanel(970, 36, 330, 150, theme.propsRight, p.wallTrim, '#f8fafc');
+
+      // Detalhes pixel-art no equipamento central
+      if (theme.decorType === 'forno_pizza' || theme.decorType === 'fogao_lenha') {
+        octx.fillStyle = '#44403c';
+        drawRoundedRect(octx, 646, 128, 84, 54, 18);
+        octx.fill();
+        octx.fillStyle = '#1c1917';
+        drawRoundedRect(octx, 658, 140, 60, 42, 12);
+        octx.fill();
+      } else if (theme.decorType === 'parrilla' || theme.decorType === 'burger_chapa') {
+        octx.fillStyle = '#1f2937';
+        octx.fillRect(588, 134, 200, 44);
+        octx.strokeStyle = '#9ca3af';
+        octx.lineWidth = 2;
+        for (let gx = 598; gx < 782; gx += 14) {
+          octx.beginPath();
+          octx.moveTo(gx, 136);
+          octx.lineTo(gx, 176);
+          octx.stroke();
+        }
+      }
+
+      // 4. Balcão Principal (X: 115..1261, Y: 258..372)
+      octx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      drawRoundedRect(octx, 115, 266, 1146, 114, 10);
+      octx.fill();
+
+      octx.fillStyle = p.counter;
+      drawRoundedRect(octx, 115, 258, 1146, 114, 10);
+      octx.fill();
+      octx.strokeStyle = '#0f172a';
+      octx.lineWidth = 4;
+      octx.stroke();
+
+      // Tampo superior do balcão
+      octx.fillStyle = p.counterTop;
+      drawRoundedRect(octx, 117, 258, 1142, 22, 6);
+      octx.fill();
+
+      // 5. As 4 Estações Interativas no Balcão
+      house.ingredients.forEach((ing, idx) => {
+        const sx = INTERIOR_STATION_XS[idx];
+        const sy = 276;
+        const sw = INTERIOR_STATION_W;
+        const sh = 82;
+
+        octx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        drawRoundedRect(octx, sx, sy, sw, sh, 8);
+        octx.fill();
+        octx.strokeStyle = p.accent;
+        octx.lineWidth = 3;
+        octx.stroke();
+
+        octx.font = '26px sans-serif';
+        octx.textAlign = 'center';
+        octx.fillText(ing.icon, sx + sw / 2, sy + 32);
+
+        octx.fillStyle = p.accent;
+        octx.font = '8px "Press Start 2P", monospace';
+        octx.fillText(ing.name.slice(0, 17), sx + sw / 2, sy + 55);
+
+        octx.fillStyle = '#e2e8f0';
+        octx.font = '11px system-ui, sans-serif';
+        octx.fillText(ing.desc.slice(0, 26), sx + sw / 2, sy + 72);
+      });
+
+      // 6. Mesas do Salão e Cadeiras
+      for (const t of theme.tables) {
+        // Cadeiras de trás
+        octx.fillStyle = '#78350f';
+        octx.strokeStyle = '#1c1917';
+        octx.lineWidth = 2;
+        drawRoundedRect(octx, t.x + 25, t.y - 22, 36, 22, 4); octx.fill(); octx.stroke();
+        drawRoundedRect(octx, t.x + t.w - 61, t.y - 22, 36, 22, 4); octx.fill(); octx.stroke();
+
+        // Sombra da mesa
+        octx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        drawRoundedRect(octx, t.x + 4, t.y + 8, t.w, t.h, 8);
+        octx.fill();
+
+        // Tampo de madeira
+        octx.fillStyle = '#5c3a21';
+        drawRoundedRect(octx, t.x, t.y, t.w, t.h, 8);
+        octx.fill();
+        octx.stroke();
+
+        // Toalha da mesa
+        octx.fillStyle = t.cloth;
+        drawRoundedRect(octx, t.x + 12, t.y + 10, t.w - 24, t.h - 24, 4);
+        octx.fill();
+
+        if (t.checkered) {
+          octx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          for (let cx = t.x + 14; cx < t.x + t.w - 20; cx += 16) {
+            for (let cy = t.y + 12; cy < t.y + t.h - 20; cy += 16) {
+              if (((cx + cy) % 32) < 16) octx.fillRect(cx, cy, 8, 8);
+            }
+          }
+        }
+
+        // Cadeiras da frente
+        octx.fillStyle = '#78350f';
+        drawRoundedRect(octx, t.x + 25, t.y + t.h - 4, 36, 24, 4); octx.fill(); octx.stroke();
+        drawRoundedRect(octx, t.x + t.w - 61, t.y + t.h - 4, 36, 24, 4); octx.fill(); octx.stroke();
+
+        // Rótulo sutil da mesa
+        octx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        octx.fillRect(t.x + t.w / 2 - 58, t.y + t.h / 2 - 11, 116, 18);
+        octx.fillStyle = '#f8fafc';
+        octx.font = 'bold 11px system-ui, sans-serif';
+        octx.textAlign = 'center';
+        octx.fillText(t.label, t.x + t.w / 2, t.y + t.h / 2 + 2);
+      }
+
+      // 7. Tapete de Saída no Rodapé Central
+      octx.fillStyle = p.carpet;
+      drawRoundedRect(octx, 598, 704, 180, 60, 6);
+      octx.fill();
+      octx.strokeStyle = '#fde047';
+      octx.lineWidth = 3;
+      octx.stroke();
+
+      octx.fillStyle = '#ffffff';
+      octx.font = '9px "Press Start 2P", monospace';
+      octx.textAlign = 'center';
+      octx.fillText('🚪 SAIR P/ VILA', 688, 734);
+      octx.fillStyle = '#fef08a';
+      octx.font = '11px system-ui, sans-serif';
+      octx.fillText('Pise aqui ou aperte ESC', 688, 753);
+
+      interiorCanvasCache[house.id] = off;
+      return off;
+    }
+
+    function findSafeExteriorPosition(targetX, targetY, screenNum, charId) {
+      const clampX = (x) => Math.max(30, Math.min(W - 30, x));
+      const clampY = (y) => Math.max(125, Math.min(H - 22, y));
+      const tx = clampX(targetX);
+      const ty = clampY(targetY);
+
+      if (!checkCollision(tx, ty, screenNum, charId)) {
+        return { x: tx, y: ty };
+      }
+
+      // Busca em espiral o ponto livre mais próximo caso o personagem ou obstáculo tenha mudado
+      for (let radius = 8; radius <= 180; radius += 8) {
+        for (let a = 0; a < 16; a++) {
+          const angle = (a / 16) * Math.PI * 2;
+          const cx = clampX(Math.round(tx + Math.cos(angle) * radius));
+          const cy = clampY(Math.round(ty + Math.sin(angle) * radius));
+          if (!checkCollision(cx, cy, screenNum, charId)) {
+            return { x: cx, y: cy };
+          }
+        }
+      }
+      return { x: 688, y: 450 };
+    }
+
+    function enterHouseInterior(house) {
+      if (!house) return;
+      if (editorActive) toggleEditor(false);
+
+      // Salva exatamente o ponto válido na rua onde o jogador estava antes de entrar
+      savedExteriorPos = {
+        screen: currentScreen,
+        x: player.x,
+        y: player.y
+      };
+
+      const theme = INTERIOR_THEMES[house.id] || INTERIOR_THEMES.italiana;
+      activeHouseInterior = { house, screen: currentScreen, theme };
+      interiorFadeAlpha = 1.0;
+      interiorExitGrace = 35;
+
+      player.x = 688;
+      player.y = 655;
+      player.dir = 'up';
+      player.moving = false;
+      player.inWater = false;
+      player.targetX = null;
+      player.targetY = null;
+      player.pendingStationIdx = null;
+      player.speechBubble = theme.greeting;
+      player.speechTimer = 175;
+
+      const subtitle = document.getElementById('headerZoneSubtitle');
+      if (subtitle) subtitle.textContent = `🏠 DENTRO DE: ${house.name} • Aproxime-se das 4 estações no balcão!`;
+
+      const btnToggle = document.getElementById('btnToggleScreen');
+      if (btnToggle) btnToggle.innerHTML = '🚪 Sair da Casa (Voltar à Rua)';
+    }
+
+    function exitHouseInterior() {
+      if (!activeHouseInterior) return;
+      const ret = savedExteriorPos || { screen: currentScreen, x: 688, y: 500 };
+      const exitedName = activeHouseInterior.house.name.split('&')[0].trim();
+
+      activeHouseInterior = null;
+      const safePos = findSafeExteriorPosition(ret.x, ret.y, currentScreen, player.character);
+      interiorFadeAlpha = 0.85;
+      player.x = safePos.x;
+      player.y = safePos.y;
+      player.dir = 'down';
+      player.moving = false;
+      player.targetX = null;
+      player.targetY = null;
+      player.pendingStationIdx = null;
+      player.speechBubble = `🚶 Saindo de ${exitedName} para a Vila!`;
+      player.speechTimer = 115;
+
+      const subtitle = document.getElementById('headerZoneSubtitle');
+      if (subtitle) subtitle.textContent = SCREENS[currentScreen].name;
+
+      const btnToggle = document.getElementById('btnToggleScreen');
+      if (btnToggle) {
+        btnToggle.innerHTML = currentScreen === 1 ? '🗺️ Ir para Tela 2 (Sul)' : '🗺️ Voltar à Tela 1 (Norte)';
+      }
+    }
+
+    function renderInteriorAnimatedDetails(interior) {
+      const theme = interior.theme;
+      const house = interior.house;
+      const p = theme.palette;
+
+      // 1. Brilho animado de fogo/chapa/velas na parede
+      if (['forno_pizza', 'fogao_lenha', 'parrilla', 'burger_chapa'].includes(theme.decorType)) {
+        const flicker = 0.55 + Math.sin(tick * 0.22) * 0.25;
+        ctx.save();
+        ctx.fillStyle = `rgba(251, 146, 60, ${flicker})`;
+        ctx.beginPath();
+        ctx.ellipse(688, 166, 26 + Math.sin(tick * 0.3) * 4, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(253, 224, 71, ${flicker + 0.15})`;
+        ctx.beginPath();
+        ctx.ellipse(688, 170, 14, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (theme.decorType === 'cafe_espresso' || theme.decorType === 'shoji_sakura') {
+        // Vapor subindo suavemente
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const vy = 150 - ((tick * 0.9 + i * 22) % 60);
+          const vx = 670 + i * 18 + Math.sin(tick * 0.08 + i) * 5;
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.38)';
+          ctx.beginPath();
+          ctx.arc(vx, vy, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (theme.decorType === 'niemeyer_bulcao') {
+        // Brilho quente das luminárias pendentes do bistrô
+        const glow = 0.35 + Math.sin(tick * 0.09) * 0.12;
+        ctx.save();
+        ctx.fillStyle = `rgba(253, 224, 71, ${glow})`;
+        ctx.beginPath();
+        ctx.arc(580, 62, 18, 0, Math.PI * 2);
+        ctx.arc(796, 62, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Chef / Anfitrião NPC atrás do balcão
+      const bob = Math.sin(tick * 0.08) * 2;
+      ctx.save();
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.arc(688, 232 + bob, 21, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.font = '22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(theme.chefEmoji, 688, 233 + bob);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.fillRect(578, 194, 220, 20);
+      ctx.strokeStyle = p.accent;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(578, 194, 220, 20);
+      ctx.fillStyle = p.accent;
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.fillText(theme.chefName, 688, 204);
+      ctx.restore();
+
+      // 3. Destaque interativo nas 4 Estações do Balcão quando o herói chega perto
+      house.ingredients.forEach((ing, idx) => {
+        const cx = INTERIOR_STATION_CENTERS[idx];
+        const dist = Math.hypot(player.x - cx, player.y - 388);
+        const isNear = dist < 85;
+        const pulse = Math.sin(tick * 0.12) * 3;
+
+        ctx.save();
+        ctx.fillStyle = isNear ? 'rgba(253, 224, 71, 0.72)' : 'rgba(253, 224, 71, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(cx, 396, (isNear ? 34 : 22) + pulse, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isNear) {
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(INTERIOR_STATION_XS[idx] - 3, 273, INTERIOR_STATION_W + 6, 88);
+        }
+        ctx.restore();
+      });
+
+      // 4. Anel luminoso no Tapete de Saída
+      const distExit = Math.hypot(player.x - 688, player.y - 710);
+      if (distExit < 100) {
+        ctx.save();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(595, 701, 186, 66);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 7. TROCA DE TELA (TELA 1 NORTE <-> TELA 2 SUL)
+    // =========================================================================
+    function switchScreen(targetScreen, spawnY) {
+      if (activeHouseInterior) activeHouseInterior = null;
+      currentScreen = targetScreen;
+      player.targetX = null;
+      player.targetY = null;
+
+      const btnToggle = document.getElementById('btnToggleScreen');
+      const subtitle = document.getElementById('headerZoneSubtitle');
+
+      if (currentScreen === 1) {
+        player.x = 800;
+        player.y = spawnY || 680;
+        player.speechBubble = '⛰️ Praça Sete, Serra do Curral & Pampulha!';
+        player.speechTimer = 130;
+        btnToggle.innerHTML = '🗺️ Ir para Tela 2 (Sul)';
+        subtitle.textContent = SCREENS[1].name;
+      } else {
+        player.x = 688;
+        player.y = spawnY || 145;
+        player.speechBubble = '🎸 Mercado Central, Praça da Liberdade & Santa Tereza!';
+        player.speechTimer = 130;
+        btnToggle.innerHTML = '🗺️ Voltar à Tela 1 (Norte)';
+        subtitle.textContent = SCREENS[2].name;
+      }
+
+      if (editorActive) {
+        populateHouseDoorSelect();
+        selectedObstacle = null;
+      }
+    }
+
+    // =========================================================================
+    // 8. ATUALIZAÇÃO E RENDERIZAÇÃO DO CANVAS COM ROGER, BIBI E CAPIVARA
+    // =========================================================================
+    function updateSimulation() {
+      tick++;
+
+      if (interiorFadeAlpha > 0) {
+        interiorFadeAlpha = Math.max(0, interiorFadeAlpha - 0.05);
+      }
+      if (interiorExitGrace > 0) {
+        interiorExitGrace--;
+      }
+
+      // Pétalas de Ipê caindo (apenas na rua externa)
+      if (!activeHouseInterior) {
+        for (const p of petals) {
+          p.x += p.vx + Math.sin(tick * 0.03 + p.y) * 0.25;
+          p.y += p.vy;
+          if (p.y > H) { p.y = 80; p.x = Math.random() * W; }
+          if (p.x < 0) p.x = W;
+        }
+      }
+
+      if (!activeHouseInterior && currentScreen === 1) {
+        if (tick % 14 === 0) {
+          smokes.push({ x: 222, y: 465, size: 8, alpha: 0.7 });
+          smokes.push({ x: 1266, y: 485, size: 9, alpha: 0.7 });
+        }
+        for (let i = smokes.length - 1; i >= 0; i--) {
+          const s = smokes[i];
+          s.y -= 0.65;
+          s.x += Math.sin(tick * 0.05 + i) * 0.35;
+          s.size += 0.08;
+          s.alpha -= 0.009;
+          if (s.alpha <= 0) smokes.splice(i, 1);
+        }
+
+        // Capivaras NPC na beira da Lagoa (caminham, comem grama e sentam)
+        for (const capy of capybaras) {
+          if (capy.heartTimer > 0) capy.heartTimer--;
+          capy.timer--;
+          if (capy.timer <= 0) {
+            const rand = Math.random();
+            capy.state = rand < 0.45 ? 'walk' : rand < 0.78 ? 'eating' : 'sitting';
+            capy.timer = 90 + Math.floor(Math.random() * 110);
+            if (capy.state === 'walk') {
+              capy.vx = (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.3);
+              capy.vy = (Math.random() - 0.5) * 0.16;
+              capy.dir = capy.vx >= 0 ? 1 : -1;
+            }
+          }
+          if (capy.state === 'walk') {
+            capy.x = Math.max(12, Math.min(230, capy.x + capy.vx));
+            capy.y = Math.max(380, Math.min(460, capy.y + capy.vy));
+          }
+        }
+
+        // Jacaré da Pampulha emergindo e mergulhando na Lagoa
+        alligator.timer--;
+        if (alligator.timer <= 0) {
+          if (alligator.state === 'hidden') {
+            alligator.state = 'bubbling';
+            alligator.timer = 95;
+          } else if (alligator.state === 'bubbling') {
+            alligator.state = 'surfaced';
+            alligator.timer = 280;
+          } else {
+            alligator.state = 'hidden';
+            alligator.timer = 360;
+          }
+        }
+      }
+
+      // Movimento do Jogador com Sistema de Colisão e Física de Deslizamento
+      if (player.speechTimer > 0) player.speechTimer--;
+      if (player.victoryTimer > 0) player.victoryTimer--;
+
+      let dx = 0;
+      let dy = 0;
+      if (keys.up) dy -= 1;
+      if (keys.down) dy += 1;
+      if (keys.left) dx -= 1;
+      if (keys.right) dx += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        player.targetX = null;
+        player.targetY = null;
+        player.pendingStationIdx = null;
+        const len = Math.hypot(dx, dy);
+        const vx = (dx / len) * player.speed;
+        const vy = (dy / len) * player.speed;
+
+        const moved = movePlayerWithCollision(vx, vy);
+        player.moving = moved;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          player.dir = dx > 0 ? 'right' : 'left';
+        } else {
+          player.dir = dy > 0 ? 'down' : 'up';
+        }
+      } else if (player.targetX !== null && player.targetY !== null) {
+        const dist = Math.hypot(player.targetX - player.x, player.targetY - player.y);
+        if (dist > 5) {
+          const vx = ((player.targetX - player.x) / dist) * player.speed;
+          const vy = ((player.targetY - player.y) / dist) * player.speed;
+          const moved = movePlayerWithCollision(vx, vy);
+          if (!moved) {
+            // Se bloqueado totalmente por obstáculo, interrompe o destino
+            player.targetX = null;
+            player.targetY = null;
+            player.pendingStationIdx = null;
+            player.moving = false;
+          } else {
+            player.moving = true;
+            if (Math.abs(vx) > Math.abs(vy)) {
+              player.dir = vx > 0 ? 'right' : 'left';
+            } else {
+              player.dir = vy > 0 ? 'down' : 'up';
+            }
+          }
+        } else {
+          player.targetX = null;
+          player.targetY = null;
+          player.moving = false;
+          if (activeHouseInterior && player.pendingStationIdx !== null && player.pendingStationIdx !== undefined) {
+            const sIdx = player.pendingStationIdx;
+            player.pendingStationIdx = null;
+            player.dir = 'up';
+            openHouseModal(activeHouseInterior.house, sIdx);
+          }
+        }
+      } else {
+        player.moving = false;
+      }
+
+      // Dentro da casa: pisou no tapete de saída -> volta para a Vila!
+      if (activeHouseInterior) {
+        if (interiorExitGrace <= 0 && player.y > 712 && Math.abs(player.x - 688) < 82) {
+          exitHouseInterior();
+          return;
+        }
+        player.inWater = false;
+        checkInteractions();
+        return;
+      }
+
+      // Transição automática de Tela ao caminhar até o limite da avenida!
+      if (currentScreen === 1 && player.y > H - 24 && Math.abs(player.x - 790) < 140) {
+        switchScreen(2, 125);
+        return;
+      }
+      if (currentScreen === 2 && player.y < 95 && Math.abs(player.x - 688) < 140) {
+        switchScreen(1, H - 55);
+        return;
+      }
+
+      // Verifica se a Capivara está nadando dentro da água (Lagoa da Pampulha)
+      const pFootBox = getPlayerFootCollider(player.x, player.y, player.character);
+      const isOverLakeWater = (SCREEN_OBSTACLES[currentScreen] || []).some(
+        obs => obs.water && rectsIntersect(pFootBox, obs)
+      );
+      player.inWater = (player.character === 'capivara' && isOverLakeWater);
+
+      checkInteractions();
+    }
+
+    function checkInteractions() {
+      const promptBtn = document.getElementById('interactionPrompt');
+      const promptEmoji = document.getElementById('promptEmoji');
+      const promptText = document.getElementById('promptText');
+      activeInteraction = null;
+
+      // Modo Interior da Casa
+      if (activeHouseInterior) {
+        const house = activeHouseInterior.house;
+        const theme = activeHouseInterior.theme;
+
+        // A. Estações no balcão
+        for (let idx = 0; idx < house.ingredients.length; idx++) {
+          const ing = house.ingredients[idx];
+          const cx = INTERIOR_STATION_CENTERS[idx];
+          if (Math.hypot(player.x - cx, player.y - 388) < 85) {
+            activeInteraction = { type: 'interior_station', house, stationIdx: idx };
+            promptEmoji.textContent = ing.icon;
+            promptText.textContent = `VER TOP BH: ${ing.name} [ESPAÇO / CLIQUE]`;
+            promptBtn.hidden = false;
+            return;
+          }
+        }
+
+        // B. Falar com o Chef / Anfitrião no centro do balcão
+        if (Math.hypot(player.x - 688, player.y - 388) < 78) {
+          activeInteraction = { type: 'interior_chef', house, theme };
+          promptEmoji.textContent = theme.chefEmoji;
+          promptText.textContent = `FALAR COM ${theme.chefName} • CARDÁPIO [ESPAÇO]`;
+          promptBtn.hidden = false;
+          return;
+        }
+
+        // C. Tapete de Saída
+        if (player.y > 670 && Math.abs(player.x - 688) < 95) {
+          activeInteraction = { type: 'interior_exit' };
+          promptEmoji.textContent = '🚪';
+          promptText.textContent = `SAIR PARA A VILA [ESPAÇO / CLIQUE]`;
+          promptBtn.hidden = false;
+          return;
+        }
+
+        promptBtn.hidden = true;
+        return;
+      }
+
+      const screenData = SCREENS[currentScreen];
+
+      // 1. Checa proximidade com as portas das Casas da tela atual
+      for (const h of screenData.houses) {
+        const dist = Math.hypot(player.x - h.doorX, player.y - h.doorY);
+        if (dist < 74) {
+          activeInteraction = { type: 'house', house: h };
+          promptEmoji.textContent = h.emoji;
+          promptText.textContent = `ENTRAR: ${h.name} [ESPAÇO / CLIQUE]`;
+          promptBtn.hidden = false;
+          return;
+        }
+      }
+
+      // 2. Na Tela 1, checa proximidade com as Capivaras da Pampulha
+      if (!activeHouseInterior && currentScreen === 1) {
+        for (const capy of capybaras) {
+          const dist = Math.hypot(player.x - (capy.x + 35), player.y - (capy.y + 25));
+          if (dist < 78) {
+            activeInteraction = { type: 'capybara', capy };
+            promptEmoji.textContent = '🦫';
+            promptText.textContent = `CARINHO NA ${capy.name.toUpperCase()} [ESPAÇO / CLIQUE]`;
+            promptBtn.hidden = false;
+            return;
+          }
+        }
+      }
+
+      promptBtn.hidden = true;
+    }
+
+    function getActivePlayerFrame() {
+      const cfg = CHARACTER_SPRITES[player.character];
+      if (!cfg) return null;
+
+      // Pose especial de comemoração / vitória
+      if (player.victoryTimer > 0 && cfg.victory && cfg.victory.complete) {
+        return { img: cfg.victory, flipX: false };
+      }
+
+      // Se for a Capivara nadando na Lagoa da Pampulha!
+      if (player.character === 'capivara' && player.inWater && cfg.swim) {
+        const swimIdx = Math.floor(tick / 10) % cfg.swim.length;
+        return { img: cfg.swim[swimIdx], flipX: player.dir === 'left' };
+      }
+
+      // Movimento ou Idle nas 4 direções
+      if (!player.moving) {
+        if (player.dir === 'up') return { img: cfg.upIdle, flipX: false };
+        if (player.dir === 'left') return { img: cfg.leftIdle, flipX: false };
+        if (player.dir === 'right') return { img: cfg.rightIdle, flipX: false };
+        return { img: cfg.downIdle, flipX: false };
+      }
+
+      const dirList = cfg[player.dir] || cfg.down;
+      const frameIdx = Math.floor(tick / 7) % dirList.length;
+      return { img: dirList[frameIdx], flipX: false };
+    }
+
+    function renderFrame() {
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Background 16-bits (Interior da Casa ou Rua da Vila)
+      const interiorBgCanvas = activeHouseInterior ? getInteriorSceneCanvas(activeHouseInterior.house) : null;
+      const bgImg = activeHouseInterior ? interiorBgCanvas : (currentScreen === 1 ? bgScreen1 : bgScreen2);
+      if (bgImg && (bgImg instanceof HTMLCanvasElement || (bgImg.complete && bgImg.naturalWidth > 0))) {
+        ctx.drawImage(bgImg, 0, 0, W, H);
+      }
+
+      if (activeHouseInterior) {
+        renderInteriorAnimatedDetails(activeHouseInterior);
+      }
+
+      // 2. Elementos vivos da Tela 1 (apenas na rua)
+      if (!activeHouseInterior && currentScreen === 1) {
+        // Luzinha do Mirante da Serra do Curral
+        if (Math.floor(tick / 25) % 2 === 0) {
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(408, 26, 6, 6);
+        }
+
+        // Brilho vivo da Parrilla & Brasa
+        ctx.fillStyle = Math.floor(tick / 8) % 2 === 0 ? 'rgba(253, 224, 71, 0.45)' : 'rgba(249, 115, 22, 0.35)';
+        ctx.fillRect(1244, 665, 38, 22);
+
+        // Jacaré da Pampulha na água
+        if (alligator.state === 'bubbling') {
+          const bOff = (tick % 24);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(alligator.x + 18, alligator.y + 18 - bOff * 0.5, 6, 6);
+          ctx.fillRect(alligator.x + 42, alligator.y + 24 - bOff * 0.4, 5, 5);
+          ctx.fillRect(alligator.x + 30, alligator.y + 14 - bOff * 0.6, 7, 7);
+        } else if (alligator.state === 'surfaced' && jacareSprite.complete) {
+          const jx = alligator.x + Math.sin(tick * 0.04) * 14;
+          const jy = alligator.y + Math.cos(tick * 0.07) * 2;
+          ctx.drawImage(jacareSprite, Math.round(jx), Math.round(jy), 88, 42);
+        }
+
+        // Capivaras NPC na grama da Pampulha usando os novos sprites de Sprites/capivara
+        const capyBank = CHARACTER_SPRITES.capivara;
+        for (const capy of capybaras) {
+          const cw = Math.round(56 * capy.scale);
+          const ch = Math.round(42 * capy.scale);
+          let cImg = capyBank.sideIdle || capyBank.downIdle;
+
+          if (capy.state === 'walk') {
+            const arr = capy.dir < 0 ? capyBank.left : capyBank.right;
+            cImg = arr[Math.floor(tick / 8) % arr.length];
+          } else if (capy.state === 'eating') {
+            cImg = capyBank.eating[Math.floor(tick / 16) % capyBank.eating.length];
+          } else if (capy.state === 'sitting') {
+            cImg = capyBank.sitting;
+          }
+
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(capy.x + cw * 0.48, capy.y + ch - 3, cw * 0.36, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (cImg && cImg.complete && cImg.naturalWidth > 0) {
+            ctx.drawImage(cImg, Math.round(capy.x), Math.round(capy.y), cw, ch);
+          }
+
+          if (capy.heartTimer > 0) {
+            ctx.font = '20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('❤️', capy.x + cw / 2, capy.y - 8 - (80 - capy.heartTimer) * 0.3);
+          }
+        }
+
+        // Fumaça das chaminés
+        for (const s of smokes) {
+          ctx.fillStyle = `rgba(248, 250, 252, ${s.alpha})`;
+          ctx.fillRect(Math.round(s.x), Math.round(s.y), Math.round(s.size), Math.round(s.size));
+        }
+
+        // Placa Sul para a Tela 2
+        const pulseSouth = (Math.floor(tick / 15) % 2) * 3;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(640, H - 36, 300, 28);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(640, H - 36, 300, 28);
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '10px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('▼ SUL: MERCADO CENTRAL & LIBERDADE', 790, H - 17 + pulseSouth * 0.3);
+      }
+
+      // 3. Indicador luminoso nos pontos de entrada das 4 Casas (apenas na rua)
+      if (!activeHouseInterior) {
+        const screenData = SCREENS[currentScreen];
+        for (const h of screenData.houses) {
+        const dist = Math.hypot(player.x - h.doorX, player.y - h.doorY);
+        const isNear = dist < 74;
+        const pulse = Math.sin(tick * 0.1) * 3;
+
+        ctx.save();
+        ctx.fillStyle = isNear ? 'rgba(253, 224, 71, 0.78)' : 'rgba(253, 224, 71, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(h.doorX, h.doorY + 8, (isNear ? 28 : 20) + pulse, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        }
+      }
+
+      // 4. Marcador de destino do clique
+      if (player.targetX !== null && player.targetY !== null) {
+        const p = (Math.floor(tick / 8) % 2) * 3;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(player.targetX - 12 - p, player.targetY - 8 - p, 24 + p * 2, 16 + p * 2);
+      }
+
+      // 5. Renderiza o Personagem Selecionado (ROGER, BIBI ou CAPIVARA)
+      const px = Math.round(player.x);
+      const py = Math.round(player.y);
+      const cfg = CHARACTER_SPRITES[player.character];
+      const frameObj = getActivePlayerFrame();
+
+      // Sombra ou marola na água
+      if (player.inWater) {
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(px, py - 6, 27 + Math.sin(tick * 0.15) * 3, 8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(px, py + 2, cfg.id === 'capivara' ? 21 : 15, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (frameObj && frameObj.img && frameObj.img.complete && frameObj.img.naturalWidth > 0) {
+        // Mantém a proporção real de cada frame com base na altura alvo do personagem
+        const targetH = cfg.drawH;
+        const aspect = frameObj.img.naturalWidth / frameObj.img.naturalHeight;
+        const targetW = Math.round(targetH * aspect);
+
+        ctx.save();
+        ctx.translate(px, py - targetH / 2 + 4);
+        if (frameObj.flipX) ctx.scale(-1, 1);
+        ctx.drawImage(frameObj.img, -targetW / 2, -targetH / 2, targetW, targetH);
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 5.1 SOBREPOSIÇÃO DE PROFUNDIDADE 2.5D (Y-SORTING & RAIO-X / SILHUETA)
+      // =====================================================================
+      if (enableDepthSorting) {
+        const depthList = activeHouseInterior
+          ? getInteriorDepthObjects(activeHouseInterior)
+          : (DEPTH_SPRITES[currentScreen] || []);
+        const currentBg = activeHouseInterior
+          ? interiorBgCanvas
+          : (currentScreen === 1 ? bgScreen1 : bgScreen2);
+        for (const dObj of depthList) {
+          if (isPlayerOccludedBy(dObj)) {
+            // 1. Silhueta de Raio-X do Personagem
+            drawPlayerSilhouette(ctx, px, py, cfg, frameObj);
+
+            // 2. Desenha a estrutura (telhado / copa de árvore / monumento) por cima!
+            // RECORTE 1:1 DIRETAMENTE DO CENÁRIO DE FUNDO:
+            // Garante ZERO DISTORÇÃO, fidelidade absoluta de pixels e suporte nativo a qualquer
+            // nova caixa de profundidade desenhada no editor!
+            if (currentBg && (currentBg instanceof HTMLCanvasElement || (currentBg.complete && currentBg.naturalWidth > 0))) {
+              const sx = Math.max(0, Math.min(W - 1, Math.round(dObj.x)));
+              const sy = Math.max(0, Math.min(H - 1, Math.round(dObj.y)));
+              const sw = Math.max(1, Math.min(W - sx, Math.round(dObj.w)));
+              const sh = Math.max(1, Math.min(H - sy, Math.round(dObj.h)));
+
+              ctx.save();
+              ctx.globalAlpha = depthTransparency;
+              ctx.drawImage(
+                currentBg,
+                sx, sy, sw, sh,
+                sx, sy, sw, sh
+              );
+              ctx.restore();
+            }
+
+            // 3. Indicador de profundidade quando o herói passa por trás
+            if (player.speechTimer <= 0) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+              ctx.fillRect(px - 44, py - cfg.drawH - 24, 88, 16);
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(px - 44, py - cfg.drawH - 24, 88, 16);
+              ctx.fillStyle = '#fde047';
+              ctx.font = '7px "Press Start 2P", monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('👀 ATRÁS', px, py - cfg.drawH - 13);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      // Balão de diálogo 16-bits sobre o personagem
+      if (player.speechTimer > 0 && player.speechBubble) {
+        ctx.font = '10px "Press Start 2P", monospace';
+        const textW = ctx.measureText(player.speechBubble).width + 24;
+        const bx = Math.max(14, Math.min(W - textW - 14, px - textW / 2));
+        const by = py - cfg.drawH - 22;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.fillRect(bx, by, textW, 26);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, textW, 26);
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'center';
+        ctx.fillText(player.speechBubble, bx + textW / 2, by + 18);
+      }
+
+      // 6. Pétalas de Ipê caindo (apenas na rua)
+      if (!activeHouseInterior) {
+        for (const p of petals) {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+      }
+
+      // Efeito Fade suave ao entrar ou sair de uma casa
+      if (interiorFadeAlpha > 0.01) {
+        ctx.save();
+        ctx.fillStyle = `rgba(15, 23, 42, ${interiorFadeAlpha})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 7. MODO DEBUG VISUAL DE COLISÕES (F1 ou Tecla B ou Botão)
+      // =====================================================================
+      if (debugCollisions) {
+        ctx.save();
+        const obsList = activeHouseInterior
+          ? getInteriorObstacles(activeHouseInterior)
+          : (SCREEN_OBSTACLES[currentScreen] || []);
+        for (const obs of obsList) {
+          if (obs.water) {
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.38)';
+            ctx.strokeStyle = '#38bdf8';
+          } else if (obs.type === 'boundary') {
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.28)';
+            ctx.strokeStyle = '#c084fc';
+          } else if (obs.type === 'tree') {
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.45)';
+            ctx.strokeStyle = '#34d399';
+          } else if (obs.type === 'prop') {
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+            ctx.strokeStyle = '#fbbf24';
+          } else {
+            // building
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.42)';
+            ctx.strokeStyle = '#f87171';
+          }
+
+          ctx.lineWidth = 2;
+          ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+          ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+
+          // Rótulo da Caixa
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '8px "Press Start 2P", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`[${obs.id}] ${obs.w}x${obs.h}`, obs.x + 4, obs.y + 14);
+        }
+
+        // Desenha a caixa de colisão dos pés do jogador (verde vibrante)
+        const pCollider = getPlayerFootCollider(player.x, player.y, player.character);
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.55)';
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 3;
+        ctx.fillRect(pCollider.x, pCollider.y, pCollider.w, pCollider.h);
+        ctx.strokeRect(pCollider.x, pCollider.y, pCollider.w, pCollider.h);
+
+        ctx.fillStyle = '#4ade80';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`PÉS (${Math.round(player.x)},${Math.round(player.y)})`, player.x, pCollider.y - 6);
+
+        // Caixas de Profundidade 2.5D (Ciano brilhante com linha pontilhada e linha de base)
+        if (enableDepthSorting) {
+          ctx.save();
+          const dList = activeHouseInterior
+            ? getInteriorDepthObjects(activeHouseInterior)
+            : (DEPTH_SPRITES[currentScreen] || []);
+          for (const d of dList) {
+            const isSel = (editorActive && selectedDepthObj === d);
+            if (!isSel) {
+              ctx.strokeStyle = '#06b6d4';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([4, 4]);
+              ctx.strokeRect(d.x, d.y, d.w, d.h);
+              ctx.fillStyle = 'rgba(6, 182, 212, 0.12)';
+              ctx.fillRect(d.x, d.y, d.w, d.h);
+              ctx.setLineDash([]);
+
+              // Linha de chão baseY
+              ctx.strokeStyle = '#38bdf8';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(d.x, d.baseY);
+              ctx.lineTo(d.x + d.w, d.baseY);
+              ctx.stroke();
+
+              ctx.fillStyle = '#22d3ee';
+              ctx.font = '8px "Press Start 2P", monospace';
+              ctx.textAlign = 'left';
+              ctx.fillText(`[2.5D: ${d.name.split(' ')[0]}] baseY:${d.baseY}`, d.x + 4, d.y + d.h - 6);
+            }
+          }
+          ctx.restore();
+        }
+
+        // Destaque da Caixa de Profundidade 2.5D SELECIONADA no editor
+        if (editorActive && selectedDepthObj) {
+          ctx.save();
+          const d = selectedDepthObj;
+          const pulse = Math.sin(tick * 0.12) * 2;
+
+          // Retângulo principal ciano neon
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(d.x - 2, d.y - 2, d.w + 4, d.h + 4);
+          ctx.fillStyle = 'rgba(6, 182, 212, 0.25)';
+          ctx.fillRect(d.x, d.y, d.w, d.h);
+          ctx.setLineDash([]);
+
+          // 4 Alças nos cantos (canto inferior direito em azul turquesa p/ redimensionar)
+          const corners = [
+            { x: d.x, y: d.y },
+            { x: d.x + d.w, y: d.y },
+            { x: d.x, y: d.y + d.h },
+            { x: d.x + d.w, y: d.y + d.h, resize: true }
+          ];
+          for (const c of corners) {
+            ctx.fillStyle = c.resize ? '#38bdf8' : '#ffffff';
+            ctx.fillRect(c.x - 6, c.y - 6, 12, 12);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(c.x - 6, c.y - 6, 12, 12);
+          }
+
+          // Linha de Chão / Profundidade (baseY) em amarelo neon
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(d.x - 30, d.baseY);
+          ctx.lineTo(d.x + d.w + 30, d.baseY);
+          ctx.stroke();
+
+          // Alça de âncora redonda no meio da linha baseY
+          const anchorX = d.x + d.w / 2;
+          const anchorY = d.baseY;
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(anchorX, anchorY, 11 + pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#000000';
+          ctx.font = '10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('⚓', anchorX, anchorY);
+
+          // Rótulos informativos
+          ctx.fillStyle = '#fde047';
+          ctx.font = '8px "Press Start 2P", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`⚓ BASE Y: ${d.baseY} (Arraste p/ subir/descer chão)`, d.x + d.w + 36, d.baseY + 4);
+
+          ctx.fillStyle = '#22d3ee';
+          ctx.textAlign = 'center';
+          ctx.fillText(`👁️ 2.5D: [${d.name}] (${d.w}x${d.h}) - Del p/ excluir`, d.x + d.w / 2, d.y - 12);
+          ctx.restore();
+        }
+
+        // Preview da caixa que está sendo desenhada agora
+        if (editorActive && isDrawingNewBox && drawingBox) {
+          ctx.save();
+          if (editorTool === 'depth') {
+            ctx.strokeStyle = '#06b6d4';
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 3]);
+            ctx.fillRect(drawingBox.x, drawingBox.y, drawingBox.w, drawingBox.h);
+            ctx.strokeRect(drawingBox.x, drawingBox.y, drawingBox.w, drawingBox.h);
+            ctx.strokeStyle = '#fde047';
+            ctx.beginPath();
+            ctx.moveTo(drawingBox.x, drawingBox.y + drawingBox.h);
+            ctx.lineTo(drawingBox.x + drawingBox.w, drawingBox.y + drawingBox.h);
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = '#ffffff';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.fillRect(drawingBox.x, drawingBox.y, drawingBox.w, drawingBox.h);
+            ctx.strokeRect(drawingBox.x, drawingBox.y, drawingBox.w, drawingBox.h);
+          }
+          ctx.restore();
+        }
+
+        // 1. Destaque do obstáculo selecionado no editor
+        if (editorActive && selectedObstacle) {
+          ctx.save();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(selectedObstacle.x - 2, selectedObstacle.y - 2, selectedObstacle.w + 4, selectedObstacle.h + 4);
+          ctx.setLineDash([]);
+
+          // 4 Alças nos cantos para arrastar e redimensionar
+          const corners = [
+            { x: selectedObstacle.x, y: selectedObstacle.y },
+            { x: selectedObstacle.x + selectedObstacle.w, y: selectedObstacle.y },
+            { x: selectedObstacle.x, y: selectedObstacle.y + selectedObstacle.h },
+            { x: selectedObstacle.x + selectedObstacle.w, y: selectedObstacle.y + selectedObstacle.h }
+          ];
+          for (const c of corners) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(c.x - 5, c.y - 5, 10, 10);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(c.x - 5, c.y - 5, 10, 10);
+          }
+
+          ctx.fillStyle = '#fde047';
+          ctx.font = '8px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`★ SELECIONADO: [${selectedObstacle.id}] ${selectedObstacle.w}x${selectedObstacle.h} (Del p/ excluir)`, selectedObstacle.x + selectedObstacle.w / 2, selectedObstacle.y - 8);
+          ctx.restore();
+        }
+
+        // 2. Desenho das Portas de Casas (se modo Editor estiver ativo)
+        if (editorActive) {
+          ctx.save();
+          const houses = SCREENS[currentScreen]?.houses || [];
+          for (const h of houses) {
+            const isSel = (selectedDoorHouse === h);
+            const p = Math.sin(tick * 0.1) * 3;
+
+            // Círculo de alcance da porta
+            ctx.strokeStyle = isSel ? '#22c55e' : '#fde047';
+            ctx.lineWidth = isSel ? 3 : 2;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.ellipse(h.doorX, h.doorY, 26 + (isSel ? p : 0), 12 + (isSel ? p * 0.5 : 0), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Ícone da porta
+            ctx.font = '18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🚪', h.doorX, h.doorY - 14);
+
+            // Nome da porta
+            ctx.fillStyle = isSel ? '#4ade80' : '#fef08a';
+            ctx.font = '8px "Press Start 2P", monospace';
+            ctx.fillText(`PORTA: ${h.name.split('&')[0].trim()}`, h.doorX, h.doorY + 20);
+          }
+          ctx.restore();
+        }
+
+        // 3. Caixa de desenho ativo em tempo real
+        if (editorActive && isDrawingNewBox && drawingBox) {
+          ctx.save();
+          ctx.strokeStyle = '#fde047';
+          ctx.setLineDash([6, 3]);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(drawingBox.x, drawingBox.y, drawingBox.w, drawingBox.h);
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+          ctx.fillRect(drawingBox.x, drawingBox.y, drawingBox.w, drawingBox.h);
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '9px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`+ ${editorTool.toUpperCase()}: ${Math.round(drawingBox.w)} x ${Math.round(drawingBox.h)}`, drawingBox.x + drawingBox.w / 2, drawingBox.y - 8);
+          ctx.restore();
+        }
+
+        // 4. HUD Superior com Coordenadas em tempo real
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.fillRect(16, 16, 520, 48);
+        ctx.strokeStyle = editorActive ? '#f59e0b' : '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(16, 16, 520, 48);
+        ctx.fillStyle = editorActive ? '#fde047' : '#7dd3fc';
+        ctx.font = '9px "Press Start 2P", monospace';
+        ctx.textAlign = 'left';
+        if (editorActive) {
+          ctx.fillText(`✏️ EDITOR ATIVO [${editorTool.toUpperCase()}] • Tecla E p/ sair`, 26, 32);
+          ctx.fillStyle = '#93c5fd';
+          ctx.fillText(`Mouse: (${Math.round(mouseCanvasPos.x)}, ${Math.round(mouseCanvasPos.y)}) | Del: Excluir selecionado`, 26, 52);
+        } else {
+          ctx.fillText(`🛡️ DEBUG COLISÃO ATIVO [Tecla B p/ sair • E p/ editor]`, 26, 32);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText(`Herói: X:${Math.round(player.x)} Y:${Math.round(player.y)} | Mouse: X:${Math.round(mouseCanvasPos.x)} Y:${Math.round(mouseCanvasPos.y)}`, 26, 52);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function gameLoop() {
+      if (!isSimulationRunning) return;
+      updateSimulation();
+      renderFrame();
+      animationFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function startSimulation() {
+      if (!isSimulationRunning) {
+        isSimulationRunning = true;
+        animationFrameId = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function stopSimulation() {
+      isSimulationRunning = false;
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    }
+
+    // =========================================================================
+    // 9. PAUSA OFF-SCREEN (Modern Web Guidance: efficient-background-processing)
+    // =========================================================================
+    const stageWrapper = document.getElementById('gameStageWrapper');
+    stageWrapper.addEventListener('contentvisibilityautostatechange', (event) => {
+      if (event.skipped) {
+        stopSimulation();
+      } else {
+        startSimulation();
+      }
+    });
+
+    if (!('contentVisibility' in document.documentElement.style)) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) startSimulation();
+          else stopSimulation();
+        });
+      }, { rootMargin: '200px' });
+      observer.observe(stageWrapper);
+    }
+
+    // =========================================================================
+    // 10. MODAL DE COZINHA 16-BITS DO PENPOT + PERGAMINHO DE RESTAURANTES
+    // =========================================================================
+    function openHouseModal(house, initialIngredientIdx = 0) {
+      const startIdx = Math.max(0, Math.min(house.ingredients.length - 1, initialIngredientIdx || 0));
+      document.getElementById('dialogHouseTitle').textContent = `${house.emoji} ${house.name}`;
+      document.getElementById('dialogHouseSubtitle').textContent = house.subtitle;
+
+      const grid = document.getElementById('ingredientsGrid');
+      grid.innerHTML = '';
+
+      house.ingredients.forEach((ing, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'counter-slot' + (idx === startIdx ? ' active' : '');
+        btn.innerHTML = `
+          <span class="slot-icon">${ing.icon}</span>
+          <span class="slot-title">${ing.name}</span>
+          <span class="slot-sub">${ing.desc}</span>
+        `;
+        btn.addEventListener('click', () => {
+          grid.querySelectorAll('.counter-slot').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderIngredientResults(house, ing);
+        });
+        grid.appendChild(btn);
+      });
+
+      renderIngredientResults(house, house.ingredients[startIdx]);
+      houseDialog.showModal();
+    }
+
+    function renderIngredientResults(house, ingredient) {
+      document.getElementById('parchmentTitle').textContent =
+        `${ingredient.icon} TOP RESTAURANTES DE BH PARA: ${ingredient.name}`;
+
+      const listEl = document.getElementById('restaurantListContainer');
+      listEl.innerHTML = '';
+
+      const results = getRestaurantsForIngredient(house, ingredient);
+      const medals = ['🥇', '🥈', '🥉', '🏅', '🏅'];
+
+      results.forEach((r, idx) => {
+        const row = document.createElement('div');
+        row.className = 'restaurant-row';
+
+        const highlightsText = (r.highlights && r.highlights.length > 0)
+          ? `🔥 Destaques: ${r.highlights.slice(0, 4).join(' • ')}`
+          : `✨ ${r.cuisine || house.name} • Recomendado em Belo Horizonte`;
+
+        const mapsQuery = encodeURIComponent(`${r.name} ${r.neighborhood || ''} Belo Horizonte`);
+        const mapsUrl = r.google_maps_url || `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+
+        row.innerHTML = `
+          <div class="rest-info">
+            <div class="rest-title-line">
+              <span class="rest-medal">${medals[idx] || '🍽️'}</span>
+              <span class="rest-name">${r.name}</span>
+              <span class="badge rating">⭐ ${r.rating || '4,8'}</span>
+              ${r.is_duo ? '<span class="badge duo">🏆 DUO GOURMET</span>' : ''}
+            </div>
+            <div class="rest-meta">📍 ${r.neighborhood || 'Belo Horizonte'} • ${r.address || 'Belo Horizonte, MG'}</div>
+            <div class="rest-highlights">${highlightsText}</div>
+          </div>
+          <div>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="pixel-btn">🗺️ Mapa</a>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('btnRollWinner').addEventListener('click', () => {
+      const rows = Array.from(document.querySelectorAll('#restaurantListContainer .restaurant-row'));
+      if (rows.length === 0) return;
+      rows.forEach(r => r.classList.remove('winner-highlight'));
+      const chosenRow = rows[Math.floor(Math.random() * rows.length)];
+      chosenRow.classList.add('winner-highlight');
+      chosenRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      player.victoryTimer = 110;
+    });
+
+    // =========================================================================
+    // 11. INTERAÇÕES DE TECLADO, CLIQUE NAS CASAS E BOTÕES SUPERIORES
+    // =========================================================================
+    function triggerActiveInteraction() {
+      if (!activeInteraction) return;
+      if (activeInteraction.type === 'house') {
+        enterHouseInterior(activeInteraction.house);
+      } else if (activeInteraction.type === 'interior_station') {
+        openHouseModal(activeInteraction.house, activeInteraction.stationIdx);
+      } else if (activeInteraction.type === 'interior_chef') {
+        openHouseModal(activeInteraction.house, 0);
+      } else if (activeInteraction.type === 'interior_exit') {
+        exitHouseInterior();
+      } else if (activeInteraction.type === 'capybara') {
+        activeInteraction.capy.heartTimer = 85;
+        player.victoryTimer = 70;
+        player.speechBubble = '🦫 Nhoc nhoc! Capivara da Pampulha feliz!';
+        player.speechTimer = 115;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (houseDialog.open || charSelectDialog.open || (exportCodeDialog && exportCodeDialog.open)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup') { keys.up = true; e.preventDefault(); }
+      if (k === 's' || k === 'arrowdown') { keys.down = true; e.preventDefault(); }
+      if (k === 'a' || k === 'arrowleft') { keys.left = true; e.preventDefault(); }
+      if (k === 'd' || k === 'arrowright') { keys.right = true; e.preventDefault(); }
+      if (k === 'c') {
+        e.preventDefault();
+        charSelectDialog.showModal();
+      }
+      if (k === 'b' || e.key === 'F1') {
+        e.preventDefault();
+        toggleCollisionDebug();
+      }
+      if (k === 'e') {
+        e.preventDefault();
+        toggleEditor();
+      }
+      if (editorActive && (e.key === 'Delete' || e.key === 'Backspace')) {
+        e.preventDefault();
+        deleteSelectedObstacle();
+      }
+      if (e.key === 'Escape') {
+        if (editorActive) {
+          e.preventDefault();
+          toggleEditor(false);
+        } else if (activeHouseInterior) {
+          e.preventDefault();
+          exitHouseInterior();
+        }
+      }
+      if (k === 'v') {
+        e.preventDefault();
+        player.victoryTimer = 95;
+        player.speechBubble = '🎉 Partiu comer bem em BH!';
+        player.speechTimer = 110;
+      }
+      if (k === ' ' || k === 'enter') {
+        e.preventDefault();
+        triggerActiveInteraction();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup') keys.up = false;
+      if (k === 's' || k === 'arrowdown') keys.down = false;
+      if (k === 'a' || k === 'arrowleft') keys.left = false;
+      if (k === 'd' || k === 'arrowright') keys.right = false;
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseCanvasPos.x = ((e.clientX - rect.left) / rect.width) * W;
+      mouseCanvasPos.y = ((e.clientY - rect.top) / rect.height) * H;
+
+      if (editorActive) {
+        if (isDrawingNewBox && dragOffset) {
+          const x0 = Math.min(dragOffset.x, mouseCanvasPos.x);
+          const y0 = Math.min(dragOffset.y, mouseCanvasPos.y);
+          const w0 = Math.abs(mouseCanvasPos.x - dragOffset.x);
+          const h0 = Math.abs(mouseCanvasPos.y - dragOffset.y);
+          drawingBox = { x: x0, y: y0, w: w0, h: h0 };
+        } else if (isDraggingObs && selectedObstacle) {
+          selectedObstacle.x = Math.round(mouseCanvasPos.x - dragOffset.x);
+          selectedObstacle.y = Math.round(mouseCanvasPos.y - dragOffset.y);
+        } else if (isResizingObs && selectedObstacle) {
+          selectedObstacle.w = Math.max(14, Math.round(mouseCanvasPos.x - selectedObstacle.x));
+          selectedObstacle.h = Math.max(14, Math.round(mouseCanvasPos.y - selectedObstacle.y));
+        } else if (isDraggingDepth && selectedDepthObj) {
+          const prevY = selectedDepthObj.y;
+          selectedDepthObj.x = Math.round(mouseCanvasPos.x - dragOffset.x);
+          selectedDepthObj.y = Math.round(mouseCanvasPos.y - dragOffset.y);
+          selectedDepthObj.baseY += (selectedDepthObj.y - prevY);
+        } else if (isResizingDepth && selectedDepthObj) {
+          selectedDepthObj.w = Math.max(20, Math.round(mouseCanvasPos.x - selectedDepthObj.x));
+          selectedDepthObj.h = Math.max(20, Math.round(mouseCanvasPos.y - selectedDepthObj.y));
+          if (selectedDepthObj.baseY < selectedDepthObj.y + 10) {
+            selectedDepthObj.baseY = selectedDepthObj.y + selectedDepthObj.h;
+          }
+        } else if (isDraggingBaseY && selectedDepthObj) {
+          selectedDepthObj.baseY = Math.round(mouseCanvasPos.y);
+        } else if (isMovingDoor && selectedDoorHouse) {
+          selectedDoorHouse.doorX = Math.round(mouseCanvasPos.x);
+          selectedDoorHouse.doorY = Math.round(mouseCanvasPos.y);
+        }
+
+        // Atualiza estilo do cursor no modo editor
+        if (['building', 'tree', 'water', 'prop', 'depth', 'door'].includes(editorTool)) {
+          canvas.style.cursor = 'crosshair';
+        } else if (selectedDepthObj && Math.hypot(mouseCanvasPos.x - (selectedDepthObj.x + selectedDepthObj.w), mouseCanvasPos.y - (selectedDepthObj.y + selectedDepthObj.h)) < 18) {
+          canvas.style.cursor = 'nwse-resize';
+        } else if (selectedDepthObj && (Math.hypot(mouseCanvasPos.x - (selectedDepthObj.x + selectedDepthObj.w / 2), mouseCanvasPos.y - selectedDepthObj.baseY) < 18 || (mouseCanvasPos.x >= selectedDepthObj.x && mouseCanvasPos.x <= selectedDepthObj.x + selectedDepthObj.w && Math.abs(mouseCanvasPos.y - selectedDepthObj.baseY) < 8))) {
+          canvas.style.cursor = 'ns-resize';
+        } else if (selectedObstacle && Math.hypot(mouseCanvasPos.x - (selectedObstacle.x + selectedObstacle.w), mouseCanvasPos.y - (selectedObstacle.y + selectedObstacle.h)) < 16) {
+          canvas.style.cursor = 'nwse-resize';
+        } else {
+          canvas.style.cursor = 'default';
+        }
+      } else {
+        canvas.style.cursor = 'pointer';
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (editorActive) {
+        if (isDrawingNewBox && drawingBox) {
+          if (drawingBox.w > 12 && drawingBox.h > 12) {
+            if (editorTool === 'depth') {
+              const newDepth = {
+                id: `depth_${Date.now().toString(36).slice(-4)}`,
+                name: `Objeto 2.5D ${Date.now().toString(36).slice(-3)}`,
+                x: Math.round(drawingBox.x),
+                y: Math.round(drawingBox.y),
+                w: Math.round(drawingBox.w),
+                h: Math.round(drawingBox.h),
+                baseY: Math.round(drawingBox.y + drawingBox.h),
+                src: null,
+                img: null
+              };
+              (DEPTH_SPRITES[currentScreen] = DEPTH_SPRITES[currentScreen] || []).push(newDepth);
+              selectedDepthObj = newDepth;
+              selectedObstacle = null;
+              saveEditorData();
+              player.speechBubble = '✨ Nova caixa 2.5D criada! Arraste a alça ⚓ para fixar a linha do chão.';
+              player.speechTimer = 180;
+              setEditorTool('select');
+            } else {
+              const newObs = {
+                id: `${editorTool}_${Date.now().toString(36).slice(-4)}`,
+                name: editorTool === 'water' ? 'Água / Lagoa' : (editorTool === 'tree' ? 'Tronco Árvore' : (editorTool === 'prop' ? 'Objeto / Poste' : 'Parede / Casa')),
+                x: Math.round(drawingBox.x),
+                y: Math.round(drawingBox.y),
+                w: Math.round(drawingBox.w),
+                h: Math.round(drawingBox.h),
+                type: editorTool,
+                water: editorTool === 'water'
+              };
+              (SCREEN_OBSTACLES[currentScreen] = SCREEN_OBSTACLES[currentScreen] || []).push(newObs);
+              selectedObstacle = newObs;
+              selectedDepthObj = null;
+              saveEditorData();
+              player.speechBubble = `✨ Criado [${newObs.id}] (${newObs.w}x${newObs.h})! Use as alças p/ ajustar.`;
+              player.speechTimer = 160;
+              setEditorTool('select');
+            }
+          }
+          isDrawingNewBox = false;
+          drawingBox = null;
+        }
+        if (isDraggingObs || isResizingObs || isDraggingDepth || isResizingDepth || isDraggingBaseY || isMovingDoor) {
+          isDraggingObs = false;
+          isResizingObs = false;
+          isDraggingDepth = false;
+          isResizingDepth = false;
+          isDraggingBaseY = false;
+          isMovingDoor = false;
+          saveEditorData();
+        }
+      }
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = ((e.clientX - rect.left) / rect.width) * W;
+      const clickY = ((e.clientY - rect.top) / rect.height) * H;
+
+      // =======================================================================
+      // AÇÕES DO MODO EDITOR DE MAPA
+      // =======================================================================
+      if (editorActive) {
+        // 1. Ferramenta de Porta
+        if (editorTool === 'door') {
+          const selId = document.getElementById('editorSelectHouseDoor')?.value;
+          const h = (SCREENS[currentScreen]?.houses || []).find(x => x.id === selId);
+          if (h) {
+            h.doorX = Math.round(clickX);
+            h.doorY = Math.round(clickY);
+            player.speechBubble = `🚪 Porta da [${h.name.split('&')[0].trim()}] colocada em (${h.doorX}, ${h.doorY})!`;
+            player.speechTimer = 140;
+            saveEditorData();
+            setEditorTool('select');
+          }
+          return;
+        }
+
+        // 2. Ferramenta de Desenho (+Parede, +Árvore, +Água, +Objeto, +Profundidade)
+        if (['building', 'tree', 'water', 'prop', 'depth'].includes(editorTool)) {
+          isDrawingNewBox = true;
+          dragOffset = { x: clickX, y: clickY };
+          drawingBox = { x: clickX, y: clickY, w: 0, h: 0 };
+          return;
+        }
+
+        // 3. Ferramenta de Seleção / Mover / Redimensionar
+        if (editorTool === 'select') {
+          // Checa se clicou nas alças da caixa de profundidade selecionada
+          if (selectedDepthObj) {
+            const handleX = selectedDepthObj.x + selectedDepthObj.w;
+            const handleY = selectedDepthObj.y + selectedDepthObj.h;
+            if (Math.hypot(clickX - handleX, clickY - handleY) < 18) {
+              isResizingDepth = true;
+              return;
+            }
+            const baseHandleX = selectedDepthObj.x + selectedDepthObj.w / 2;
+            const baseHandleY = selectedDepthObj.baseY;
+            if (Math.hypot(clickX - baseHandleX, clickY - baseHandleY) < 18 || (clickX >= selectedDepthObj.x && clickX <= selectedDepthObj.x + selectedDepthObj.w && Math.abs(clickY - selectedDepthObj.baseY) < 8)) {
+              isDraggingBaseY = true;
+              return;
+            }
+          }
+
+          // Checa se clicou na alça de redimensionamento do obstáculo selecionado
+          if (selectedObstacle) {
+            const handleX = selectedObstacle.x + selectedObstacle.w;
+            const handleY = selectedObstacle.y + selectedObstacle.h;
+            if (Math.hypot(clickX - handleX, clickY - handleY) < 18) {
+              isResizingObs = true;
+              return;
+            }
+          }
+
+          // Checa se clicou em uma porta de casa para arrastar
+          const houses = SCREENS[currentScreen]?.houses || [];
+          for (const h of houses) {
+            if (Math.hypot(clickX - h.doorX, clickY - h.doorY) < 28) {
+              selectedDoorHouse = h;
+              isMovingDoor = true;
+              const sel = document.getElementById('editorSelectHouseDoor');
+              if (sel) sel.value = h.id;
+              player.speechBubble = `🚪 Movendo porta da [${h.name.split('&')[0].trim()}]`;
+              player.speechTimer = 110;
+              return;
+            }
+          }
+
+          // Checa se clicou em uma caixa de Profundidade 2.5D
+          const dList = DEPTH_SPRITES[currentScreen] || [];
+          let clickedDepth = null;
+          for (let i = dList.length - 1; i >= 0; i--) {
+            const d = dList[i];
+            if (clickX >= d.x && clickX <= d.x + d.w && clickY >= d.y && clickY <= d.y + d.h) {
+              clickedDepth = d;
+              break;
+            }
+          }
+
+          // Checa se clicou em um obstáculo de colisão existente
+          const list = SCREEN_OBSTACLES[currentScreen] || [];
+          let clickedObs = null;
+          for (let i = list.length - 1; i >= 0; i--) {
+            const o = list[i];
+            if (clickX >= o.x && clickX <= o.x + o.w && clickY >= o.y && clickY <= o.y + o.h) {
+              clickedObs = o;
+              break;
+            }
+          }
+
+          if (clickedDepth && (!clickedObs || (selectedDepthObj === clickedDepth))) {
+            selectedDepthObj = clickedDepth;
+            selectedObstacle = null;
+            isDraggingDepth = true;
+            dragOffset = { x: clickX - clickedDepth.x, y: clickY - clickedDepth.y };
+            player.speechBubble = `👁️ 2.5D: [${clickedDepth.name}] (${clickedDepth.w}x${clickedDepth.h}) BaseY: ${clickedDepth.baseY}`;
+            player.speechTimer = 110;
+            return;
+          }
+
+          if (clickedObs) {
+            selectedObstacle = clickedObs;
+            selectedDepthObj = null;
+            isDraggingObs = true;
+            dragOffset = { x: clickX - clickedObs.x, y: clickY - clickedObs.y };
+            player.speechBubble = `★ Selecionado: [${clickedObs.id}] (${clickedObs.w}x${clickedObs.h})`;
+            player.speechTimer = 100;
+            return;
+          }
+
+          if (clickedDepth) {
+            selectedDepthObj = clickedDepth;
+            selectedObstacle = null;
+            isDraggingDepth = true;
+            dragOffset = { x: clickX - clickedDepth.x, y: clickY - clickedDepth.y };
+            player.speechBubble = `👁️ 2.5D: [${clickedDepth.name}] (${clickedDepth.w}x${clickedDepth.h}) BaseY: ${clickedDepth.baseY}`;
+            player.speechTimer = 110;
+            return;
+          }
+
+          selectedObstacle = null;
+          selectedDepthObj = null;
+          return;
+        }
+      }
+
+      // =======================================================================
+      // AÇÕES NORMAIS DE JOGO (QUANDO EDITOR ESTÁ DESLIGADO)
+      // =======================================================================
+      if (activeHouseInterior) {
+        const house = activeHouseInterior.house;
+        player.pendingStationIdx = null;
+
+        // 1. Clicou em uma das 4 Estações do balcão
+        for (let idx = 0; idx < house.ingredients.length; idx++) {
+          const sx = INTERIOR_STATION_XS[idx];
+          if (clickX >= sx && clickX <= sx + INTERIOR_STATION_W && clickY >= 258 && clickY <= 375) {
+            const cx = INTERIOR_STATION_CENTERS[idx];
+            if (Math.hypot(player.x - cx, player.y - 388) < 88) {
+              openHouseModal(house, idx);
+            } else {
+              player.targetX = cx;
+              player.targetY = 392;
+              player.pendingStationIdx = idx;
+            }
+            return;
+          }
+        }
+
+        // 2. Clicou no Chef NPC no centro do balcão
+        if (Math.hypot(clickX - 688, clickY - 235) < 55) {
+          if (Math.hypot(player.x - 688, player.y - 388) < 85) {
+            openHouseModal(house, 0);
+          } else {
+            player.targetX = 688;
+            player.targetY = 392;
+            player.pendingStationIdx = 0;
+          }
+          return;
+        }
+
+        // 3. Clicou no Tapete de Saída
+        if (clickX >= 595 && clickX <= 781 && clickY >= 695) {
+          if (player.y > 670 && Math.abs(player.x - 688) < 95) {
+            exitHouseInterior();
+          } else {
+            player.targetX = 688;
+            player.targetY = 720;
+          }
+          return;
+        }
+
+        player.targetX = clickX;
+        player.targetY = clickY;
+        return;
+      }
+
+      // Na Tela 1: se clicou na Lagoa da Pampulha
+      if (currentScreen === 1 && clickX < 410 && clickY > 175 && clickY < 285) {
+        alligator.state = 'surfaced';
+        alligator.timer = 320;
+        if (player.character === 'capivara') {
+          // A Capivara vai nadando até lá!
+          player.targetX = clickX;
+          player.targetY = clickY;
+          player.speechBubble = '🌊 Partiu dar um mergulho na Lagoa da Pampulha!';
+        } else {
+          player.speechBubble = '🐊 Olha o Jacaré da Pampulha dando oi!';
+        }
+        player.speechTimer = 125;
+        return;
+      }
+
+      // Na Tela 1: placa Sul no fim da avenida -> vai para Tela 2
+      if (currentScreen === 1 && clickY > H - 50 && Math.abs(clickX - 790) < 160) {
+        switchScreen(2, 130);
+        return;
+      }
+
+      // Na Tela 2: placa Norte no topo da avenida -> volta para Tela 1
+      if (currentScreen === 2 && clickY < 100 && Math.abs(clickX - 688) < 160) {
+        switchScreen(1, H - 55);
+        return;
+      }
+
+      // Se clicou em uma das Casas Gastronômicas
+      const screenData = SCREENS[currentScreen];
+      for (const h of screenData.houses) {
+        const b = h.box;
+        if (clickX >= b.x && clickX <= b.x + b.w && clickY >= b.y && clickY <= b.y + b.h) {
+          const distToDoor = Math.hypot(player.x - h.doorX, player.y - h.doorY);
+          if (distToDoor < 78) {
+            enterHouseInterior(h);
+          } else {
+            player.targetX = h.doorX;
+            player.targetY = h.doorY;
+          }
+          return;
+        }
+      }
+
+      player.targetX = clickX;
+      player.targetY = clickY;
+    });
+
+    document.getElementById('interactionPrompt').addEventListener('click', triggerActiveInteraction);
+    document.getElementById('btnActionCenter').addEventListener('click', triggerActiveInteraction);
+
+    document.querySelectorAll('.dpad-btn[data-dir]').forEach(btn => {
+      const dir = btn.dataset.dir;
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[dir] = true; });
+      btn.addEventListener('pointerup', () => { keys[dir] = false; });
+      btn.addEventListener('pointerleave', () => { keys[dir] = false; });
+    });
+
+    document.getElementById('btnToggleScreen').addEventListener('click', () => {
+      if (activeHouseInterior) {
+        exitHouseInterior();
+      } else {
+        switchScreen(currentScreen === 1 ? 2 : 1);
+      }
+    });
+
+    document.getElementById('btnSpawnAlligator').addEventListener('click', () => {
+      if (currentScreen !== 1) switchScreen(1);
+      alligator.state = 'surfaced';
+      alligator.timer = 340;
+      player.speechBubble = '🐊 O Jacaré da Pampulha apareceu na Lagoa!';
+      player.speechTimer = 135;
+    });
+
+    document.getElementById('btnToggleCollisions').addEventListener('click', () => toggleCollisionDebug());
+    document.getElementById('btnToggleDepth').addEventListener('click', () => toggleDepthSorting());
+
+    // Listeners do Editor de Mapas
+    document.getElementById('btnToggleEditor').addEventListener('click', () => toggleEditor());
+    document.getElementById('btnEditorClose').addEventListener('click', () => toggleEditor(false));
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => setEditorTool(btn.dataset.tool));
+    });
+    document.getElementById('editorSelectHouseDoor').addEventListener('change', (e) => {
+      const houses = SCREENS[currentScreen]?.houses || [];
+      selectedDoorHouse = houses.find(h => h.id === e.target.value) || null;
+      if (editorTool === 'door') {
+        player.speechBubble = selectedDoorHouse 
+          ? `🚪 Clique no mapa para posicionar a porta de: ${selectedDoorHouse.name}` 
+          : '🚪 Escolha a casa e clique no mapa!';
+        player.speechTimer = 140;
+      }
+    });
+    document.getElementById('btnEditorSave').addEventListener('click', saveEditorData);
+    document.getElementById('btnEditorExport').addEventListener('click', exportEditorData);
+    document.getElementById('btnEditorDelete').addEventListener('click', deleteSelectedObstacle);
+    document.getElementById('btnEditorReset').addEventListener('click', resetEditorData);
+    document.getElementById('btnCopyExportCode').addEventListener('click', () => {
+      const textarea = document.getElementById('exportCodeTextarea');
+      if (textarea) {
+        navigator.clipboard.writeText(textarea.value).then(() => {
+          player.speechBubble = '📋 Código copiado com sucesso!';
+          player.speechTimer = 160;
+        });
+      }
+    });
+
+    document.getElementById('btnVictoryPose').addEventListener('click', () => {
+      player.victoryTimer = 100;
+      player.speechBubble = '🎉 Bora comemorar nos melhores de BH!';
+      player.speechTimer = 120;
+    });
+
+    animationFrameId = requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
