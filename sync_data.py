@@ -238,8 +238,9 @@ def main():
             r["is_indicado"] = False
             r["restaurant_week"] = None
 
+    ENABLE_DUO_SP = False
     sp_restaurants = []
-    if os.path.exists(sp_path):
+    if ENABLE_DUO_SP and os.path.exists(sp_path):
         with open(sp_path, "r", encoding="utf-8") as f:
             sp_restaurants = json.load(f)
         for r in sp_restaurants:
