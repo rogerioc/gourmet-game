@@ -487,7 +487,7 @@
                             ${r.is_duo ? '<span class="badge-duo">Duo Gourmet</span>' : ''}
                             ${r.is_restaurant_week ? '<span class="badge-rw">Restaurant Week</span>' : ''}
                             ${r.is_top_bh ? '<span class="badge-topbh">⭐ Top BH</span>' : ''}
-                            ${r.is_indicado ? '<span class="badge-indicado">📌 Indicado</span>' : ''}
+                            ${r.is_indicado ? '<span class="badge-indicado" title="Curadoria pessoal: lugar que já fui ou gostaria de ir">📌 Indicado</span>' : ''}
                             ${r.is_custom ? '<span class="badge-custom">🙋 Adicionado</span>' : ''}
                         </div>
                     </div>
@@ -825,7 +825,7 @@
                             ${r.is_duo ? '<span class="badge-duo">Duo Gourmet</span>' : ''}
                             ${r.is_restaurant_week ? '<span class="badge-rw">Restaurant Week</span>' : ''}
                             ${r.is_top_bh ? '<span class="badge-topbh">⭐ Top BH</span>' : ''}
-                            ${r.is_indicado ? '<span class="badge-indicado">📌 Indicado</span>' : ''}
+                            ${r.is_indicado ? '<span class="badge-indicado" title="Curadoria pessoal: lugar que já fui ou gostaria de ir">📌 Indicado</span>' : ''}
                             ${r.is_custom ? '<span class="badge-custom">🙋 Adicionado</span>' : ''}
                         </div>
                     </div>
