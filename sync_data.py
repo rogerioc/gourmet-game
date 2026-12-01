@@ -8,6 +8,7 @@ Inclui higienização estilo `no-ai-slop` e extração automática de pratos/des
 para tornar os cards do jogo mais diretos e apetitosos.
 """
 import json
+import math
 import os
 import re
 import unicodedata
@@ -209,6 +210,7 @@ def main():
     sp_path = os.path.join(PARENT_DIR, "restaurantes_sp.json")
     rw_path = os.path.join(PARENT_DIR, "restaurant_week_bh.json")
     top_bh_path = os.path.join(PARENT_DIR, "top_bh.json")
+    indicados_path = os.path.join(PARENT_DIR, "restaurantes_indicados.json")
 
     bh_restaurants = []
     ENABLE_RESTAURANT_WEEK = False
@@ -222,6 +224,7 @@ def main():
                 r["is_duo"] = True
                 r["is_restaurant_week"] = False
                 r["is_top_bh"] = False
+                r["is_indicado"] = False
                 r["restaurant_week"] = None
 
     top_bh_restaurants = []
@@ -232,6 +235,7 @@ def main():
             r["is_duo"] = False
             r["is_restaurant_week"] = False
             r["is_top_bh"] = True
+            r["is_indicado"] = False
             r["restaurant_week"] = None
 
     sp_restaurants = []
@@ -242,9 +246,57 @@ def main():
             r["is_duo"] = True
             r["is_restaurant_week"] = False
             r["is_top_bh"] = False
+            r["is_indicado"] = False
             r["restaurant_week"] = None
 
     all_raw = bh_restaurants + top_bh_restaurants + sp_restaurants
+
+    # Mescla restaurantes indicados (ex.: salvos no Instagram) sem duplicar quem já está no Duo/Top BH
+    def _haversine_m(lat1, lon1, lat2, lon2):
+        if None in (lat1, lon1, lat2, lon2):
+            return 999999
+        r = 6371000
+        p1, p2 = math.radians(lat1), math.radians(lat2)
+        dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
+        a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+        return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+    if os.path.exists(indicados_path):
+        with open(indicados_path, "r", encoding="utf-8") as f:
+            indicados_list = json.load(f)
+        for ind in indicados_list:
+            ind_brand = clean_brand(ind.get("name", ""))
+            ind_city = (ind.get("city") or "").lower().strip()
+            ind_neigh = clean_brand(ind.get("neighborhood", ""))
+            matched = None
+            for existing in all_raw:
+                ex_city = (existing.get("city") or "").lower().strip()
+                if ind_city and ex_city and ind_city != ex_city:
+                    continue
+                ex_brand = clean_brand(existing.get("name", ""))
+                if not ind_brand or not ex_brand:
+                    continue
+                name_match = ind_brand == ex_brand or (
+                    len(ind_brand) >= 5 and len(ex_brand) >= 5 and (ind_brand in ex_brand or ex_brand in ind_brand)
+                )
+                if not name_match:
+                    continue
+                dist = _haversine_m(ind.get("lat"), ind.get("lon"), existing.get("lat"), existing.get("lon"))
+                ex_neigh = clean_brand(existing.get("neighborhood", ""))
+                if dist < 350 or (ind_brand == ex_brand and ind_neigh and ex_neigh and ind_neigh == ex_neigh):
+                    matched = existing
+                    break
+            if matched:
+                matched["is_indicado"] = True
+                if ind.get("insta_post_url") and not matched.get("insta_post_url"):
+                    matched["insta_post_url"] = ind.get("insta_post_url")
+            else:
+                ind["is_duo"] = False
+                ind["is_restaurant_week"] = False
+                ind["is_top_bh"] = False
+                ind["is_indicado"] = True
+                ind["restaurant_week"] = None
+                all_raw.append(ind)
     exported = []
 
     for idx, r in enumerate(all_raw):
@@ -292,6 +344,8 @@ def main():
             "is_duo": bool(r.get("is_duo", True)),
             "is_restaurant_week": bool(r.get("is_restaurant_week", False)),
             "is_top_bh": bool(r.get("is_top_bh", False)),
+            "is_indicado": bool(r.get("is_indicado", False)),
+            "insta_post_url": r.get("insta_post_url", ""),
             "restaurant_week": r.get("restaurant_week"),
         })
 

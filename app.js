@@ -81,6 +81,7 @@
         if (circuit === 'duo') return Boolean(r.is_duo);
         if (circuit === 'rw') return Boolean(r.is_restaurant_week);
         if (circuit === 'top_bh') return Boolean(r.is_top_bh);
+        if (circuit === 'indicados') return Boolean(r.is_indicado);
         if (circuit === 'both') return Boolean(r.is_duo && r.is_restaurant_week);
         if (circuit === 'custom') return Boolean(r.is_custom);
         return true;
@@ -486,6 +487,7 @@
                             ${r.is_duo ? '<span class="badge-duo">Duo Gourmet</span>' : ''}
                             ${r.is_restaurant_week ? '<span class="badge-rw">Restaurant Week</span>' : ''}
                             ${r.is_top_bh ? '<span class="badge-topbh">⭐ Top BH</span>' : ''}
+                            ${r.is_indicado ? '<span class="badge-indicado">📌 Indicado</span>' : ''}
                             ${r.is_custom ? '<span class="badge-custom">🙋 Adicionado</span>' : ''}
                         </div>
                     </div>
@@ -823,6 +825,7 @@
                             ${r.is_duo ? '<span class="badge-duo">Duo Gourmet</span>' : ''}
                             ${r.is_restaurant_week ? '<span class="badge-rw">Restaurant Week</span>' : ''}
                             ${r.is_top_bh ? '<span class="badge-topbh">⭐ Top BH</span>' : ''}
+                            ${r.is_indicado ? '<span class="badge-indicado">📌 Indicado</span>' : ''}
                             ${r.is_custom ? '<span class="badge-custom">🙋 Adicionado</span>' : ''}
                         </div>
                     </div>
